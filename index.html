@@ -63,6 +63,29 @@
             box-shadow: 0 1px 0 #15803d, 0 3px 6px rgba(0, 0, 0, 0.25);
         }
 
+        /* 캐릭터 스킬 버튼 스타일 */
+        .game-btn-skill {
+            background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+            border: 3px solid #fbcfe8;
+            box-shadow: 0 6px 0 #9d174d, 0 10px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+            color: #ffffff;
+        }
+
+        .game-btn-skill:active:not(:disabled), .game-btn-skill.active-press:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #9d174d, 0 3px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .game-btn-skill:disabled {
+            background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 0 #475569;
+            color: #e2e8f0;
+            cursor: not-allowed;
+            transform: translateY(2px);
+        }
+
         /* 팝업 애니메이션 */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px) rotate(-5deg); }
@@ -241,16 +264,20 @@
         </div>
 
         <!-- 하단 조작 버튼 영역 (캔버스 외부 배치, 모바일 & 마우스 클릭 완벽 대응) -->
-        <div class="w-full flex items-center justify-center gap-3 sm:gap-6 pt-1 pb-2">
-            <button id="btnLeft" class="game-btn-blue flex-1 max-w-[140px] py-3.5 sm:py-4 rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="왼쪽 이동">
+        <div class="w-full flex items-center justify-center gap-2 sm:gap-5 pt-1 pb-2">
+            <button id="btnLeft" class="game-btn-blue flex-1 max-w-[130px] py-3.5 sm:py-4 rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="왼쪽 이동">
                 <span>◀</span> <span class="text-base sm:text-lg">왼쪽</span>
             </button>
 
-            <button id="btnJump" class="game-btn px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl text-lg sm:text-xl flex items-center justify-center gap-1 select-none" aria-label="점프">
+            <button id="btnJump" class="game-btn px-4 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-base sm:text-xl flex items-center justify-center gap-1 select-none" aria-label="점프">
                 <span>⏫</span> <span>점프</span>
             </button>
 
-            <button id="btnRight" class="game-btn-blue flex-1 max-w-[140px] py-3.5 sm:py-4 rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="오른쪽 이동">
+            <button id="btnSkill" class="game-btn-skill px-4 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-base sm:text-xl flex items-center justify-center gap-1 select-none cursor-pointer" aria-label="캐릭터 스킬" title="스킬 사용 (↓ 또는 Shift)">
+                <span id="skillBtnIcon">🤧</span> <span id="skillBtnText">엣츄!</span>
+            </button>
+
+            <button id="btnRight" class="game-btn-blue flex-1 max-w-[130px] py-3.5 sm:py-4 rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="오른쪽 이동">
                 <span class="text-base sm:text-lg">오른쪽</span> <span>▶</span>
             </button>
         </div>
@@ -360,6 +387,36 @@
                     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
                     osc.start(now);
                     osc.stop(now + 0.45);
+                } else if (type === 'sneeze') {
+                    // 치이카와 "엣-츄!" 재채기 효과음
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.24);
+                    gain.gain.setValueAtTime(0.28, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+
+                    // 바람 터지는 "츄!" 노이즈 레이어
+                    const bufferSize = Math.floor(audioCtx.sampleRate * 0.22);
+                    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                    }
+                    const whiteNoise = audioCtx.createBufferSource();
+                    whiteNoise.buffer = noiseBuffer;
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1400, now + 0.06);
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.32, now + 0.06);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+                    whiteNoise.connect(filter);
+                    filter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    whiteNoise.start(now + 0.06);
                 }
             } catch (err) {
                 // 오디오 재생 오류 무시
@@ -456,6 +513,141 @@
             }
         }
 
+        // ==========================================
+        // 캐릭터별 스킬 설정 및 상태 관리
+        // ==========================================
+        const btnSkill = document.getElementById('btnSkill');
+        const skillBtnIcon = document.getElementById('skillBtnIcon');
+        const skillBtnText = document.getElementById('skillBtnText');
+
+        const CHARACTER_SKILLS = {
+            chiikawa: { name: '엣츄!', icon: '🤧', chargeType: 'bounces', requiredBounces: 10, implemented: true },
+            ninja: { name: '스킬 준비중', icon: '✨', cooldown: 10, implemented: false },
+            metaknight: { name: '스킬 준비중', icon: '✨', cooldown: 10, implemented: false },
+            shisa: { name: '스킬 준비중', icon: '✨', cooldown: 10, implemented: false }
+        };
+
+        let skillCooldown = 0;
+        let skillCharge = 0;   // 튕김 횟수 기반 스킬 충전량
+        let skillEffects = []; // 스킬 전용 시각 이펙트 배열
+
+        // 스킬 버튼 텍스트 및 충전/쿨타임 상태 갱신
+        function updateSkillButtonUI() {
+            const skill = CHARACTER_SKILLS[selectedCharacter] || CHARACTER_SKILLS.chiikawa;
+            if (!skill.implemented) {
+                btnSkill.disabled = true;
+                skillBtnIcon.textContent = skill.icon;
+                skillBtnText.textContent = skill.name;
+                return;
+            }
+            if (skill.chargeType === 'bounces') {
+                if (skillCharge < skill.requiredBounces) {
+                    btnSkill.disabled = true;
+                    skillBtnIcon.textContent = skill.icon;
+                    skillBtnText.textContent = `${skill.name} (${skillCharge}/${skill.requiredBounces})`;
+                } else {
+                    btnSkill.disabled = false;
+                    skillBtnIcon.textContent = skill.icon;
+                    skillBtnText.textContent = `${skill.name} 준비!`;
+                }
+                return;
+            }
+            if (skillCooldown > 0) {
+                btnSkill.disabled = true;
+                skillBtnIcon.textContent = '⏳';
+                skillBtnText.textContent = skillCooldown.toFixed(1) + '초';
+            } else {
+                btnSkill.disabled = false;
+                skillBtnIcon.textContent = skill.icon;
+                skillBtnText.textContent = skill.name;
+            }
+        }
+
+        // 캐릭터별 스킬 발동 함수
+        function activateSkill() {
+            if (gameState !== 'PLAYING') return;
+            const skill = CHARACTER_SKILLS[selectedCharacter];
+            if (!skill || !skill.implemented) return;
+
+            if (skill.chargeType === 'bounces') {
+                if (skillCharge < skill.requiredBounces) return;
+            } else if (skillCooldown > 0) {
+                return;
+            }
+
+            if (selectedCharacter === 'chiikawa') {
+                // 치이카와 스킬: 엣츄! 재채기 (모든 바나나를 하늘 높이 띄움)
+                skillCharge = 0;
+                player.bounceAnim = 1.0;
+                playSound('sneeze');
+
+                // 화면의 모든 바나나를 하늘로 강하게 띄우기
+                for (let i = 0; i < bananas.length; i++) {
+                    const b = bananas[i];
+                    b.vy = -780 - Math.random() * 90;
+                    b.vx = b.vx * 0.4 + (b.x - player.x) * 0.28;
+                    b.va = (Math.random() - 0.5) * 14;
+                    b.hitCooldown = 0.16;
+                    bounceCount++;
+                    createBounceParticles(b.x, b.y, '#fbcfe8', 12);
+                }
+
+                // 치이카와 주변 재채기 돌풍 파티클 & 파동 이펙트 생성
+                createBounceParticles(player.x, player.y - 55, '#ffffff', 22);
+                createBounceParticles(player.x, player.y - 55, '#f9a8d4', 14);
+                createFloatingText(player.x, player.y - 108, '엣츄!! 🤧💨', '#ffffff');
+
+                skillEffects.push({
+                    type: 'sneeze_wave',
+                    x: player.x,
+                    y: player.y - 48,
+                    life: 1.0,
+                    maxLife: 1.0
+                });
+
+                updateHUD();
+                updateSkillButtonUI();
+            }
+        }
+
+        // 스킬 이펙트 렌더링 함수
+        function drawSkillEffects() {
+            for (const ef of skillEffects) {
+                const progress = 1 - ef.life / ef.maxLife;
+                if (ef.type === 'sneeze_wave') {
+                    ctx.save();
+                    // 1) 치이카와에서 사방으로 퍼지는 분홍/하얀 재채기 충격파 링
+                    const radius = 35 + progress * 460;
+                    ctx.globalAlpha = Math.max(0, ef.life * 0.75);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 10 * ef.life;
+                    ctx.beginPath();
+                    ctx.arc(ef.x, ef.y, radius, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#f9a8d4';
+                    ctx.lineWidth = 5 * ef.life;
+                    ctx.beginPath();
+                    ctx.arc(ef.x, ef.y, radius * 0.78, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // 2) 아래에서 하늘로 치솟는 바람 기류선
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                    ctx.lineWidth = 4 * ef.life;
+                    ctx.lineCap = 'round';
+                    for (let i = 0; i < 9; i++) {
+                        const gx = 70 + i * 82 + Math.sin(i * 2.1) * 18;
+                        const gy = GROUND_Y - progress * 520 - (i % 3) * 45;
+                        ctx.beginPath();
+                        ctx.moveTo(gx, gy);
+                        ctx.lineTo(gx, gy + 55);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+        }
+
         // 파티클 이펙트 생성 함수
         function createBounceParticles(x, y, color = '#fde047', count = 14) {
             for (let i = 0; i < count; i++) {
@@ -502,9 +694,13 @@
             bananas = [];
             particles = [];
             floatingTexts = [];
+            skillCooldown = 0;
+            skillCharge = 0;
+            skillEffects = [];
 
             spawnBanana(true);
             updateHUD();
+            updateSkillButtonUI();
         }
 
         function updateHUD() {
@@ -543,6 +739,14 @@
                 keys.up = true;
                 document.getElementById('btnJump').classList.add('active-press');
             }
+            if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                if (gameState === 'PLAYING') {
+                    e.preventDefault();
+                    initAudio();
+                    btnSkill.classList.add('active-press');
+                    activateSkill();
+                }
+            }
         });
 
         window.addEventListener('keyup', (e) => {
@@ -557,6 +761,9 @@
             if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
                 keys.up = false;
                 document.getElementById('btnJump').classList.remove('active-press');
+            }
+            if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                btnSkill.classList.remove('active-press');
             }
         });
 
@@ -587,6 +794,15 @@
         bindHoldButton('btnRight', 'right');
         bindHoldButton('btnJump', 'up');
 
+        // 스킬 버튼 클릭 & 터치 바인딩
+        const triggerSkillBtn = (e) => {
+            e.preventDefault();
+            initAudio();
+            activateSkill();
+        };
+        btnSkill.addEventListener('mousedown', triggerSkillBtn);
+        btnSkill.addEventListener('touchstart', triggerSkillBtn, { passive: false });
+
         // 캐릭터 선택 버튼 이벤트 바인딩 (시작 화면 & 게임오버 화면 동기화)
         const charSelectButtons = document.querySelectorAll('.char-select-btn');
         function setCharacter(charType) {
@@ -599,6 +815,7 @@
                     badge.classList.toggle('hidden', !isMatch);
                 }
             });
+            updateSkillButtonUI();
             renderGame();
         }
 
@@ -646,6 +863,16 @@
 
             if (bannerAlertTimer > 0) {
                 bannerAlertTimer -= dt;
+            }
+
+            // 스킬 쿨타임 및 스킬 이펙트 업데이트
+            if (skillCooldown > 0) {
+                skillCooldown = Math.max(0, skillCooldown - dt);
+                updateSkillButtonUI();
+            }
+            for (let i = skillEffects.length - 1; i >= 0; i--) {
+                skillEffects[i].life -= dt * 1.8;
+                if (skillEffects[i].life <= 0) skillEffects.splice(i, 1);
             }
 
             // 1) 플레이어 이동 업데이트
@@ -816,6 +1043,16 @@
                     b.hitCooldown = 0.14;
                     player.bounceAnim = 1.0;
                     bounceCount++;
+
+                    // 튕김 횟수 기반 스킬 게이지 충전
+                    const activeSkill = CHARACTER_SKILLS[selectedCharacter];
+                    if (activeSkill && activeSkill.implemented && activeSkill.chargeType === 'bounces' && skillCharge < activeSkill.requiredBounces) {
+                        skillCharge++;
+                        if (skillCharge === activeSkill.requiredBounces) {
+                            createFloatingText(player.x, player.y - 105, `${activeSkill.icon} 스킬 충전 완료!`, '#f9a8d4');
+                        }
+                        updateSkillButtonUI();
+                    }
 
                     // 이펙트 및 사운드
                     playSound('bounce');
@@ -2207,6 +2444,9 @@
             // 2. 플레이어 캐릭터 그리기
             drawPlayer();
 
+            // 2.5. 캐릭터 스킬 이펙트 그리기
+            drawSkillEffects();
+
             // 3. 바나나들 그리기
             for (const b of bananas) {
                 drawSingleBanana(b);
@@ -2282,6 +2522,7 @@
         // 윈도우 로드 완료 후 캔버스 크기 초기화 및 게임 루프 시작
         window.onload = function () {
             resizeCanvas();
+            updateSkillButtonUI();
             requestAnimationFrame(gameLoop);
         };
     </script>
