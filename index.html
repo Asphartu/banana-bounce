@@ -113,26 +113,26 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 overflow-x-hidden">
+<body class="h-[100dvh] sm:h-auto sm:min-h-screen flex flex-col items-center justify-center p-1.5 sm:p-4 overflow-hidden sm:overflow-x-hidden">
 
     <!-- 전체 게임 래퍼 -->
-    <div class="w-full max-w-4xl flex flex-col items-center gap-3">
+    <div class="w-full max-w-4xl h-full sm:h-auto flex flex-col items-center justify-between sm:justify-center gap-1.5 sm:gap-3">
 
         <!-- 상단 상태바 (캔버스 외부 배치) -->
-        <div class="w-full bg-white/90 backdrop-blur-md rounded-2xl px-4 py-2.5 shadow-xl border-2 border-white/60 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <span class="text-2xl sm:text-3xl">🍌</span>
-                <h1 class="text-lg sm:text-2xl text-amber-900 tracking-wide">바나나 바운스</h1>
+        <div class="w-full shrink-0 bg-white/90 backdrop-blur-md rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2.5 shadow-xl border-2 border-white/60 flex items-center justify-between gap-1.5 sm:gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="text-xl sm:text-3xl">🍌</span>
+                <h1 class="text-sm sm:text-2xl text-amber-900 tracking-wide whitespace-nowrap">바나나 바운스</h1>
             </div>
 
             <!-- 실시간 스코어 및 생존 시간 -->
-            <div class="flex items-center gap-3 sm:gap-5 text-sm sm:text-lg">
-                <div class="bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl text-amber-900 flex items-center gap-1.5">
-                    <span>⏱️ 시간:</span>
+            <div class="flex items-center gap-1.5 sm:gap-5 text-xs sm:text-lg">
+                <div class="bg-amber-100 border border-amber-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-amber-900 flex items-center gap-1 whitespace-nowrap">
+                    <span>⏱️</span>
                     <span id="timeDisplay" class="font-bold text-amber-700">0.0초</span>
                 </div>
-                <div class="bg-yellow-100 border border-yellow-300 px-3 py-1 rounded-xl text-yellow-900 flex items-center gap-1.5">
-                    <span>⭐ 튕김:</span>
+                <div class="bg-yellow-100 border border-yellow-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-yellow-900 flex items-center gap-1 whitespace-nowrap">
+                    <span>⭐</span>
                     <span id="scoreDisplay" class="font-bold text-yellow-700">0</span>
                 </div>
                 <div class="hidden sm:flex bg-sky-100 border border-sky-300 px-3 py-1 rounded-xl text-sky-900 items-center gap-1.5">
@@ -143,120 +143,120 @@
 
             <!-- 사운드 및 다시하기 컨트롤 버튼 -->
             <div class="flex items-center gap-2">
-                <button id="soundToggleBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-sm sm:text-base transition" title="효과음 켜기/끄기">
+                <button id="soundToggleBtn" class="px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-base transition whitespace-nowrap" title="효과음 켜기/끄기">
                     🔊 소리 켜짐
                 </button>
             </div>
         </div>
 
         <!-- 메인 게임 캔버스 컨테이너 -->
-        <div id="canvasContainer" class="relative w-full aspect-[4/3] min-h-[390px] sm:min-h-[460px] max-h-[68vh] bg-sky-200 rounded-2xl shadow-2xl border-4 border-white/80 overflow-hidden">
+        <div id="canvasContainer" class="relative w-full flex-1 min-h-0 max-h-[460px] sm:flex-none sm:aspect-[4/3] sm:min-h-[460px] sm:max-h-[68vh] bg-sky-200 rounded-2xl shadow-2xl border-2 sm:border-4 border-white/80 overflow-hidden">
             <canvas id="gameCanvas"></canvas>
 
             <!-- 시작 화면 & 캐릭터 선택 오버레이 -->
-            <div id="startModal" class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-6 text-center z-10 overflow-y-auto">
-                <div class="bg-white/95 rounded-3xl p-4 sm:p-6 max-w-lg w-full shadow-2xl border-4 border-yellow-300 my-auto">
-                    <div class="flex items-center justify-center gap-2 mb-1">
-                        <span class="text-3xl sm:text-4xl floating-banana inline-block">🍌</span>
-                        <h2 class="text-2xl sm:text-3xl text-amber-900">바나나 바운스!</h2>
+            <div id="startModal" class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-6 text-center z-10 overflow-y-auto">
+                <div class="bg-white/95 rounded-2xl sm:rounded-3xl p-3 sm:p-6 max-w-lg w-full shadow-2xl border-2 sm:border-4 border-yellow-300 my-auto">
+                    <div class="flex items-center justify-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
+                        <span class="text-2xl sm:text-4xl floating-banana inline-block">🍌</span>
+                        <h2 class="text-xl sm:text-3xl text-amber-900">바나나 바운스!</h2>
                     </div>
-                    <p class="text-slate-600 font-sans text-xs sm:text-sm leading-snug mb-3">
+                    <p class="text-slate-600 font-sans text-[11px] sm:text-sm leading-snug mb-2 sm:mb-3">
                         하늘에서 떨어지는 바나나를 바닥에 닿기 전에 받아내세요!<br>
                         <strong class="text-amber-600">부딪히는 방향</strong>에 따라 바나나가 튀어 오르는 각도가 달라집니다.
                     </p>
 
                     <!-- 캐릭터 선택 영역 -->
-                    <div class="mb-3">
-                        <div class="text-sm sm:text-base text-amber-900 mb-2">✨ 플레이할 캐릭터를 선택하세요 ✨</div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2">
+                    <div class="mb-2 sm:mb-3">
+                        <div class="text-xs sm:text-base text-amber-900 mb-1.5 sm:mb-2">✨ 플레이할 캐릭터를 선택하세요 ✨</div>
+                        <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
                             <!-- 캐릭터 1: 바이오스파크 -->
-                            <button type="button" data-char="ninja" class="char-select-btn char-card rounded-2xl p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge hidden absolute top-1.5 right-1.5 bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">선택됨</span>
-                                <canvas id="previewNinja" width="120" height="105" class="w-[62px] h-[54px] sm:w-[78px] sm:h-[68px] mb-1"></canvas>
-                                <span class="text-xs sm:text-sm text-slate-800">바이오스파크</span>
-                                <span class="text-[10px] font-sans text-slate-500">황금장식 & 망토</span>
+                            <button type="button" data-char="ninja" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                <canvas id="previewNinja" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">바이오스파크</span>
+                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">황금장식 & 망토</span>
                             </button>
 
                             <!-- 캐릭터 2: 치이카와 -->
-                            <button type="button" data-char="chiikawa" class="char-select-btn char-card selected rounded-2xl p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge absolute top-1.5 right-1.5 bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">선택됨</span>
-                                <canvas id="previewChiikawa" width="120" height="105" class="w-[62px] h-[54px] sm:w-[78px] sm:h-[68px] mb-1"></canvas>
-                                <span class="text-xs sm:text-sm text-slate-800">치이카와</span>
-                                <span class="text-[10px] font-sans text-slate-500">곰돌이 크로스백</span>
+                            <button type="button" data-char="chiikawa" class="char-select-btn char-card selected rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                <span class="check-badge absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                <canvas id="previewChiikawa" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">치이카와</span>
+                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">곰돌이 크로스백</span>
                             </button>
 
                             <!-- 캐릭터 3: 메타나이트 -->
-                            <button type="button" data-char="metaknight" class="char-select-btn char-card rounded-2xl p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge hidden absolute top-1.5 right-1.5 bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">선택됨</span>
-                                <canvas id="previewMetaKnight" width="135" height="105" class="w-[70px] h-[54px] sm:w-[88px] sm:h-[68px] mb-1"></canvas>
-                                <span class="text-xs sm:text-sm text-slate-800">메타나이트</span>
-                                <span class="text-[10px] font-sans text-slate-500">갈락시아 검 & 가면</span>
+                            <button type="button" data-char="metaknight" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                <canvas id="previewMetaKnight" width="135" height="105" class="w-[56px] h-[44px] sm:w-[88px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">메타나이트</span>
+                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">갈락시아 검 & 가면</span>
                             </button>
 
                             <!-- 캐릭터 4: 시사 -->
-                            <button type="button" data-char="shisa" class="char-select-btn char-card rounded-2xl p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge hidden absolute top-1.5 right-1.5 bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">선택됨</span>
-                                <canvas id="previewShisa" width="130" height="105" class="w-[68px] h-[54px] sm:w-[84px] sm:h-[68px] mb-1"></canvas>
-                                <span class="text-xs sm:text-sm text-slate-800">시사</span>
-                                <span class="text-[10px] font-sans text-slate-500">갈색 눈썹 & 갈기</span>
+                            <button type="button" data-char="shisa" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                <canvas id="previewShisa" width="130" height="105" class="w-[54px] h-[44px] sm:w-[84px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">시사</span>
+                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">갈색 눈썹 & 갈기</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="bg-amber-50 rounded-2xl p-2.5 mb-3.5 text-xs text-amber-900 font-sans border border-amber-200 space-y-0.5">
-                        <div>⌨️ <strong>키보드:</strong> 좌/우(← →) 이동, 위(↑) 점프 | 📱 <strong>모바일:</strong> 하단 버튼</div>
-                        <div>🔥 <strong>난이도:</strong> 15초마다 왕바나나가 하나씩 추가됩니다!</div>
+                    <div class="bg-amber-50 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 mb-2 sm:mb-3.5 text-[11px] sm:text-xs text-amber-900 font-sans border border-amber-200 space-y-0.5">
+                        <div>⌨️ <strong>PC:</strong> ←→ 이동 (두 번 입력 시 대시💨), ↑ 점프, ↓ 스킬</div>
+                        <div>📱 <strong>모바일:</strong> 화면 탭 점프 · 더블탭 스킬 · 좌/우 두 번 탭 대시!</div>
                     </div>
-                    <button id="startBtn" class="game-btn w-full py-3 rounded-2xl text-xl sm:text-2xl tracking-wider cursor-pointer">
+                    <button id="startBtn" class="game-btn w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-lg sm:text-2xl tracking-wider cursor-pointer">
                         게임 시작하기 🚀
                     </button>
                 </div>
             </div>
 
             <!-- 게임 오버 화면 오버레이 -->
-            <div id="gameOverModal" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-6 text-center z-10 overflow-y-auto">
-                <div class="bg-white/95 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl border-4 border-rose-300 my-auto">
-                    <div class="text-4xl sm:text-5xl mb-1">💥🍌</div>
-                    <h2 class="text-2xl sm:text-3xl text-rose-600 mb-1">바나나가 떨어졌어요!</h2>
-                    <p id="newRecordBadge" class="hidden inline-block bg-yellow-300 text-amber-950 px-3 py-0.5 rounded-full text-xs sm:text-sm mb-2 animate-bounce">
+            <div id="gameOverModal" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-6 text-center z-10 overflow-y-auto">
+                <div class="bg-white/95 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 max-w-md w-full shadow-2xl border-2 sm:border-4 border-rose-300 my-auto">
+                    <div class="text-3xl sm:text-5xl mb-0.5 sm:mb-1">💥🍌</div>
+                    <h2 class="text-xl sm:text-3xl text-rose-600 mb-0.5 sm:mb-1">바나나가 떨어졌어요!</h2>
+                    <p id="newRecordBadge" class="hidden inline-block bg-yellow-300 text-amber-950 px-3 py-0.5 rounded-full text-xs sm:text-sm mb-1.5 animate-bounce">
                         🎉 신기록 달성! 🎉
                     </p>
 
-                    <div class="grid grid-cols-2 gap-2.5 my-3">
-                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5">
-                            <div class="text-xs text-amber-700 font-sans">버틴 시간</div>
-                            <div id="finalTime" class="text-xl sm:text-2xl text-amber-900 mt-0.5">0.0초</div>
+                    <div class="grid grid-cols-2 gap-2 my-2 sm:my-3">
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                            <div class="text-[11px] sm:text-xs text-amber-700 font-sans">버틴 시간</div>
+                            <div id="finalTime" class="text-lg sm:text-2xl text-amber-900 mt-0.5">0.0초</div>
                         </div>
-                        <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-2.5">
-                            <div class="text-xs text-yellow-700 font-sans">총 튕긴 횟수</div>
-                            <div id="finalBounces" class="text-xl sm:text-2xl text-yellow-900 mt-0.5">0회</div>
+                        <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                            <div class="text-[11px] sm:text-xs text-yellow-700 font-sans">총 튕긴 횟수</div>
+                            <div id="finalBounces" class="text-lg sm:text-2xl text-yellow-900 mt-0.5">0회</div>
                         </div>
                     </div>
 
-                    <div class="bg-sky-50 border border-sky-200 rounded-xl py-1.5 px-4 mb-3 text-sky-900 text-xs sm:text-sm">
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl py-1 sm:py-1.5 px-4 mb-2 sm:mb-3 text-sky-900 text-xs sm:text-sm">
                         🏆 최고 생존 기록: <span id="finalBestTime" class="font-bold">0.0초</span>
                     </div>
 
                     <!-- 게임 오버 화면에서도 간편 캐릭터 전환 지원 -->
-                    <div class="mb-3.5">
-                        <div class="text-xs text-slate-500 font-sans mb-1.5">다음 판 캐릭터 선택</div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                            <button type="button" data-char="ninja" class="char-select-btn char-card rounded-xl py-2 px-1.5 text-xs text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
-                                <span>🟣</span> <span>바이오스파크</span>
+                    <div class="mb-2.5 sm:mb-3.5">
+                        <div class="text-[11px] sm:text-xs text-slate-500 font-sans mb-1">다음 판 캐릭터 선택</div>
+                        <div class="grid grid-cols-4 gap-1 sm:gap-1.5">
+                            <button type="button" data-char="ninja" class="char-select-btn char-card rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
+                                <span>🟣</span> <span>바이오</span>
                             </button>
-                            <button type="button" data-char="chiikawa" class="char-select-btn char-card selected rounded-xl py-2 px-1.5 text-xs text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
+                            <button type="button" data-char="chiikawa" class="char-select-btn char-card selected rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
                                 <span>🩷</span> <span>치이카와</span>
                             </button>
-                            <button type="button" data-char="metaknight" class="char-select-btn char-card rounded-xl py-2 px-1.5 text-xs text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
-                                <span>⚔️</span> <span>메타나이트</span>
+                            <button type="button" data-char="metaknight" class="char-select-btn char-card rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
+                                <span>⚔️</span> <span>메타</span>
                             </button>
-                            <button type="button" data-char="shisa" class="char-select-btn char-card rounded-xl py-2 px-1.5 text-xs text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
+                            <button type="button" data-char="shisa" class="char-select-btn char-card rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
                                 <span>🦁</span> <span>시사</span>
                             </button>
                         </div>
                     </div>
 
-                    <button id="restartBtn" class="game-btn-green w-full py-3 rounded-2xl text-xl sm:text-2xl tracking-wider cursor-pointer">
+                    <button id="restartBtn" class="game-btn-green w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-lg sm:text-2xl tracking-wider cursor-pointer">
                         다시 도전하기 🔄
                     </button>
                 </div>
@@ -264,21 +264,21 @@
         </div>
 
         <!-- 하단 조작 버튼 영역 (캔버스 외부 배치, 모바일 & 마우스 클릭 완벽 대응) -->
-        <div class="w-full flex items-center justify-center gap-2 sm:gap-5 pt-1 pb-2">
-            <button id="btnLeft" class="game-btn-blue flex-1 max-w-[130px] py-3.5 sm:py-4 rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="왼쪽 이동">
-                <span>◀</span> <span class="text-base sm:text-lg">왼쪽</span>
+        <div class="w-full shrink-0 flex items-center justify-center gap-1.5 sm:gap-5 pt-0.5 pb-1 sm:pt-1 sm:pb-2">
+            <button id="btnLeft" class="game-btn-blue flex-1 max-w-[130px] py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-lg sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="왼쪽 이동">
+                <span>◀</span> <span class="text-sm sm:text-lg">왼쪽</span>
             </button>
 
-            <button id="btnJump" class="game-btn px-4 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-base sm:text-xl flex items-center justify-center gap-1 select-none" aria-label="점프">
+            <button id="btnJump" class="game-btn px-3.5 sm:px-7 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-sm sm:text-xl flex items-center justify-center gap-1 select-none" aria-label="점프">
                 <span>⏫</span> <span>점프</span>
             </button>
 
-            <button id="btnSkill" class="game-btn-skill px-4 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-base sm:text-xl flex items-center justify-center gap-1 select-none cursor-pointer" aria-label="캐릭터 스킬" title="스킬 사용 (↓ 또는 Shift)">
+            <button id="btnSkill" class="game-btn-skill px-3.5 sm:px-7 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-sm sm:text-xl flex items-center justify-center gap-1 select-none cursor-pointer" aria-label="캐릭터 스킬" title="스킬 사용 (↓ 또는 Shift)">
                 <span id="skillBtnIcon">🤧</span> <span id="skillBtnText">엣츄!</span>
             </button>
 
-            <button id="btnRight" class="game-btn-blue flex-1 max-w-[130px] py-3.5 sm:py-4 rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="오른쪽 이동">
-                <span class="text-base sm:text-lg">오른쪽</span> <span>▶</span>
+            <button id="btnRight" class="game-btn-blue flex-1 max-w-[130px] py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-lg sm:text-2xl flex items-center justify-center gap-1 select-none" aria-label="오른쪽 이동">
+                <span class="text-sm sm:text-lg">오른쪽</span> <span>▶</span>
             </button>
         </div>
 
@@ -417,6 +417,25 @@
                     filter.connect(noiseGain);
                     noiseGain.connect(audioCtx.destination);
                     whiteNoise.start(now + 0.06);
+                } else if (type === 'dash') {
+                    // 재빠른 대시 바람 효과음
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.05);
+                    osc.frequency.exponentialRampToValueAtTime(170, now + 0.13);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
+                    osc.start(now);
+                    osc.stop(now + 0.13);
+                } else if (type === 'warn') {
+                    // 새 바나나 등장 2초 전 예고 알림음
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(880, now + 0.09);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
                 }
             } catch (err) {
                 // 오디오 재생 오류 무시
@@ -437,8 +456,17 @@
         let bounceCount = 0;
         let bestTime = 0;
         let nextBananaTimer = 15; // 15초마다 추가 바나나 등장
+        let pendingBananaX = null; // 새 바나나 등장 2초 전 예고 X좌표
         let bannerAlertText = '';
         let bannerAlertTimer = 0;
+
+        // 대시 및 더블탭 감지용 상태 변수
+        let dashTimer = 0;
+        let dashCooldown = 0;
+        let dashDir = 1;
+        let lastTapLeftTime = 0;
+        let lastTapRightTime = 0;
+        let lastCanvasTapTime = 0;
 
         // 로컬 스토리지 최고 기록 불러오기
         try {
@@ -490,9 +518,9 @@
         ];
 
         // 새 바나나 생성 함수 (큼직한 HD 바나나)
-        function spawnBanana(isInitial = false) {
+        function spawnBanana(isInitial = false, presetX = null) {
             const margin = 130;
-            const spawnX = margin + Math.random() * (LOGICAL_WIDTH - margin * 2);
+            const spawnX = presetX !== null ? presetX : (margin + Math.random() * (LOGICAL_WIDTH - margin * 2));
             bananas.push({
                 x: isInitial ? LOGICAL_WIDTH / 2 + (Math.random() * 100 - 50) : spawnX,
                 y: -55,
@@ -610,6 +638,36 @@
             }
         }
 
+        // 즉시 점프 및 방향 대시 실행 함수
+        function triggerJump() {
+            if (gameState !== 'PLAYING') return;
+            if (player.isGrounded) {
+                player.vy = player.jumpForce;
+                player.isGrounded = false;
+                playSound('jump');
+            }
+        }
+
+        function triggerDash(dir) {
+            if (gameState !== 'PLAYING' || dashCooldown > 0) return;
+            dashDir = dir;
+            dashTimer = 0.16;
+            dashCooldown = 0.42;
+            player.facing = dir;
+            player.vx = dir * 1120;
+            playSound('dash');
+            createBounceParticles(player.x - dir * 24, player.y - 30, '#bae6fd', 10);
+            createFloatingText(player.x, player.y - 96, dir > 0 ? '대시! 💨' : '💨 대시!', '#e0f2fe');
+            skillEffects.push({
+                type: 'dash_wind',
+                x: player.x,
+                y: player.y - 44,
+                dir: dir,
+                life: 0.32,
+                maxLife: 0.32
+            });
+        }
+
         // 스킬 이펙트 렌더링 함수
         function drawSkillEffects() {
             for (const ef of skillEffects) {
@@ -643,6 +701,27 @@
                         ctx.lineTo(gx, gy + 55);
                         ctx.stroke();
                     }
+                    ctx.restore();
+                } else if (ef.type === 'dash_wind') {
+                    ctx.save();
+                    const alpha = Math.max(0, ef.life / ef.maxLife);
+                    ctx.globalAlpha = alpha * 0.85;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 4 * alpha;
+                    ctx.lineCap = 'round';
+                    for (let i = -1; i <= 1; i++) {
+                        const wy = ef.y + i * 16;
+                        const wx = ef.x - ef.dir * (10 + progress * 45);
+                        ctx.beginPath();
+                        ctx.moveTo(wx, wy);
+                        ctx.lineTo(wx - ef.dir * 46, wy);
+                        ctx.stroke();
+                    }
+                    ctx.strokeStyle = '#7dd3fc';
+                    ctx.lineWidth = 3 * alpha;
+                    ctx.beginPath();
+                    ctx.ellipse(ef.x - ef.dir * 12, ef.y, 12 + progress * 14, 34 * (1 - progress * 0.3), 0, 0, Math.PI * 2);
+                    ctx.stroke();
                     ctx.restore();
                 }
             }
@@ -682,7 +761,10 @@
             survivalTime = 0;
             bounceCount = 0;
             nextBananaTimer = 15;
+            pendingBananaX = null;
             bannerAlertTimer = 0;
+            dashTimer = 0;
+            dashCooldown = 0;
 
             player.x = LOGICAL_WIDTH / 2;
             player.y = GROUND_Y;
@@ -727,10 +809,30 @@
         // ==========================================
         window.addEventListener('keydown', (e) => {
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+                if (!e.repeat && gameState === 'PLAYING') {
+                    const now = performance.now();
+                    if (now - lastTapLeftTime < 280) {
+                        initAudio();
+                        triggerDash(-1);
+                        lastTapLeftTime = 0;
+                    } else {
+                        lastTapLeftTime = now;
+                    }
+                }
                 keys.left = true;
                 document.getElementById('btnLeft').classList.add('active-press');
             }
             if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+                if (!e.repeat && gameState === 'PLAYING') {
+                    const now = performance.now();
+                    if (now - lastTapRightTime < 280) {
+                        initAudio();
+                        triggerDash(1);
+                        lastTapRightTime = 0;
+                    } else {
+                        lastTapRightTime = now;
+                    }
+                }
                 keys.right = true;
                 document.getElementById('btnRight').classList.add('active-press');
             }
@@ -773,6 +875,24 @@
             const press = (e) => {
                 e.preventDefault();
                 initAudio();
+                if (gameState === 'PLAYING' && (keyName === 'left' || keyName === 'right')) {
+                    const now = performance.now();
+                    if (keyName === 'left') {
+                        if (now - lastTapLeftTime < 280) {
+                            triggerDash(-1);
+                            lastTapLeftTime = 0;
+                        } else {
+                            lastTapLeftTime = now;
+                        }
+                    } else {
+                        if (now - lastTapRightTime < 280) {
+                            triggerDash(1);
+                            lastTapRightTime = 0;
+                        } else {
+                            lastTapRightTime = now;
+                        }
+                    }
+                }
                 keys[keyName] = true;
                 btn.classList.add('active-press');
             };
@@ -793,6 +913,21 @@
         bindHoldButton('btnLeft', 'left');
         bindHoldButton('btnRight', 'right');
         bindHoldButton('btnJump', 'up');
+
+        // 모바일 화면(캔버스) 탭 -> 점프, 더블탭 -> 스킬 발동
+        canvas.addEventListener('touchstart', (e) => {
+            if (gameState !== 'PLAYING') return;
+            e.preventDefault();
+            initAudio();
+            const now = performance.now();
+            if (now - lastCanvasTapTime < 300) {
+                activateSkill();
+                lastCanvasTapTime = 0;
+            } else {
+                triggerJump();
+                lastCanvasTapTime = now;
+            }
+        }, { passive: false });
 
         // 스킬 버튼 클릭 & 터치 바인딩
         const triggerSkillBtn = (e) => {
@@ -856,9 +991,15 @@
 
             // 생존 시간 업데이트 및 추가 바나나 타이머 체크
             survivalTime += dt;
+            if (pendingBananaX === null && survivalTime >= nextBananaTimer - 2.0) {
+                const margin = 130;
+                pendingBananaX = margin + Math.random() * (LOGICAL_WIDTH - margin * 2);
+                playSound('warn');
+            }
             if (survivalTime >= nextBananaTimer) {
                 nextBananaTimer += 15; // 15초 간격으로 새 바나나 추가
-                spawnBanana(false);
+                spawnBanana(false, pendingBananaX);
+                pendingBananaX = null;
             }
 
             if (bannerAlertTimer > 0) {
@@ -875,22 +1016,32 @@
                 if (skillEffects[i].life <= 0) skillEffects.splice(i, 1);
             }
 
-            // 1) 플레이어 이동 업데이트
-            if (keys.left && !keys.right) {
-                player.vx -= player.speedAccel * dt;
-                player.facing = -1;
-            } else if (keys.right && !keys.left) {
-                player.vx += player.speedAccel * dt;
-                player.facing = 1;
-            } else {
-                // 방향키를 떼면 부드럽게 감속
-                player.vx *= Math.pow(0.0015, dt);
-                if (Math.abs(player.vx) < 8) player.vx = 0;
+            if (dashCooldown > 0) {
+                dashCooldown = Math.max(0, dashCooldown - dt);
             }
 
-            // 최고 속도 제한
-            if (player.vx > player.maxSpeed) player.vx = player.maxSpeed;
-            if (player.vx < -player.maxSpeed) player.vx = -player.maxSpeed;
+            // 1) 플레이어 이동 업데이트 (대시 중에는 고속 대시 속도 유지)
+            if (dashTimer > 0) {
+                dashTimer = Math.max(0, dashTimer - dt);
+                player.vx = dashDir * 1120;
+                player.facing = dashDir;
+            } else {
+                if (keys.left && !keys.right) {
+                    player.vx -= player.speedAccel * dt;
+                    player.facing = -1;
+                } else if (keys.right && !keys.left) {
+                    player.vx += player.speedAccel * dt;
+                    player.facing = 1;
+                } else {
+                    // 방향키를 떼면 부드럽게 감속
+                    player.vx *= Math.pow(0.0015, dt);
+                    if (Math.abs(player.vx) < 8) player.vx = 0;
+                }
+
+                // 최고 속도 제한
+                if (player.vx > player.maxSpeed) player.vx = player.maxSpeed;
+                if (player.vx < -player.maxSpeed) player.vx = -player.maxSpeed;
+            }
 
             // 점프 처리
             if (keys.up && player.isGrounded) {
@@ -2446,6 +2597,53 @@
 
             // 2.5. 캐릭터 스킬 이펙트 그리기
             drawSkillEffects();
+
+            // 2.8. 새 바나나 등장 2초 전 위치 예고 표시기
+            if (gameState === 'PLAYING' && pendingBananaX !== null) {
+                const remain = Math.max(0, nextBananaTimer - survivalTime);
+                const pulse = 1 + Math.sin(survivalTime * 16) * 0.1;
+                ctx.save();
+                ctx.translate(pendingBananaX, 0);
+
+                // 낙하 예상 세로 점선 가이드
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 6]);
+                ctx.beginPath();
+                ctx.moveTo(0, 68);
+                ctx.lineTo(0, 175);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 상단 경고 배지 및 카운트다운
+                ctx.translate(0, 40);
+                ctx.scale(pulse, pulse);
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-48, -22, 96, 44, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                // 아래쪽 화살표 꼭지
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(-9, 23);
+                ctx.lineTo(9, 23);
+                ctx.lineTo(0, 34);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#991b1b';
+                ctx.font = 'bold 14px Jua, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚠️ 새 바나나', 0, -4);
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 15px Jua, sans-serif';
+                ctx.fillText(`${remain.toFixed(1)}초`, 0, 14);
+                ctx.restore();
+            }
 
             // 3. 바나나들 그리기
             for (const b of bananas) {
