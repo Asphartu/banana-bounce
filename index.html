@@ -1000,6 +1000,19 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            // 시작 화면 및 게임 오버 화면에서 스페이스바로 버튼 실행
+            if (e.code === 'Space' && gameState !== 'PLAYING') {
+                e.preventDefault();
+                if (!e.repeat) {
+                    if (gameState === 'START' && !startModal.classList.contains('hidden')) {
+                        document.getElementById('startBtn').click();
+                    } else if (gameState === 'GAMEOVER' && !gameOverModal.classList.contains('hidden')) {
+                        document.getElementById('restartBtn').click();
+                    }
+                }
+                return;
+            }
+
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
                 if (!e.repeat && !keys.left) {
                     handleDashTapPress(-1);
@@ -1030,6 +1043,9 @@
         });
 
         window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+            }
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
                 keys.left = false;
                 handleDashTapRelease(-1);
@@ -1135,16 +1151,22 @@
         // 시작 및 재시작 버튼 이벤트 (다시 도전하기 클릭 시 초기 캐릭터 선택 화면으로 이동)
         document.getElementById('startBtn').addEventListener('click', () => {
             initAudio();
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
             startModal.classList.add('hidden');
+            keys.up = false;
+            document.getElementById('btnJump').classList.remove('active-press');
             resetGame();
             gameState = 'PLAYING';
         });
 
         document.getElementById('restartBtn').addEventListener('click', () => {
             initAudio();
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
             playSound('jump');
             gameOverModal.classList.add('hidden');
             startModal.classList.remove('hidden');
+            keys.up = false;
+            document.getElementById('btnJump').classList.remove('active-press');
             gameState = 'START';
             resetGame();
             renderGame();
