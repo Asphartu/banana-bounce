@@ -233,27 +233,8 @@
                         </div>
                     </div>
 
-                    <div class="bg-sky-50 border border-sky-200 rounded-xl py-1 sm:py-1.5 px-4 mb-2 sm:mb-3 text-sky-900 text-xs sm:text-sm">
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl py-1.5 sm:py-2 px-4 mb-3 sm:mb-4 text-sky-900 text-xs sm:text-sm">
                         🏆 최고 생존 기록: <span id="finalBestTime" class="font-bold">0.0초</span>
-                    </div>
-
-                    <!-- 게임 오버 화면에서도 간편 캐릭터 전환 지원 -->
-                    <div class="mb-2.5 sm:mb-3.5">
-                        <div class="text-[11px] sm:text-xs text-slate-500 font-sans mb-1">다음 판 캐릭터 선택</div>
-                        <div class="grid grid-cols-4 gap-1 sm:gap-1.5">
-                            <button type="button" data-char="ninja" class="char-select-btn char-card rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
-                                <span>🟣</span> <span>바이오</span>
-                            </button>
-                            <button type="button" data-char="chiikawa" class="char-select-btn char-card selected rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
-                                <span>🩷</span> <span>치이카와</span>
-                            </button>
-                            <button type="button" data-char="metaknight" class="char-select-btn char-card rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
-                                <span>⚔️</span> <span>메타</span>
-                            </button>
-                            <button type="button" data-char="shisa" class="char-select-btn char-card rounded-xl py-1.5 sm:py-2 px-1 text-[11px] sm:text-xs text-slate-800 flex items-center justify-center gap-0.5 cursor-pointer whitespace-nowrap">
-                                <span>🦁</span> <span>시사</span>
-                            </button>
-                        </div>
                     </div>
 
                     <button id="restartBtn" class="game-btn-green w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-lg sm:text-2xl tracking-wider cursor-pointer">
@@ -531,6 +512,7 @@
             isGrounded: true,
             facing: 1,        // 1: 오른쪽(도안 기본 방향), -1: 왼쪽
             bounceAnim: 0,    // 바운스 시 스쿼시 & 액션 애니메이션 타이머
+            skillAnim: 0,     // 스킬 전용 발도 애니메이션 타이머 (바나나 터치와 분리)
             legPhase: 0,      // 달리기 발 애니메이션 위상
             clothPhase: 0,    // 머리끈 및 망토 스카프 흩날림 위상
             blinkTimer: 3.2,  // 눈 깜빡임 타이머
@@ -689,13 +671,14 @@
                 updateHUD();
                 updateSkillButtonUI();
             } else if (selectedCharacter === 'metaknight') {
-                // 메타나이트 스킬 (B안): 갈락시아 관통 강타 검기 발사 (1스택 소모)
+                // 메타나이트 스킬 (B안): 갈락시아 관통 강타 검기 발사 (1스택 소모, 검기 시에만 검 발도!)
                 skillStacks--;
-                player.bounceAnim = 1.0;
+                player.skillAnim = 1.0;
+                player.bounceAnim = 0.45;
                 playSound('slash');
 
                 const dir = player.facing;
-                const spawnX = player.x + dir * 34;
+                const spawnX = player.x + dir * 42;
                 const spawnY = player.y - 48;
 
                 skillProjectiles.push({
@@ -942,6 +925,7 @@
             player.vy = 0;
             player.isGrounded = true;
             player.bounceAnim = 0;
+            player.skillAnim = 0;
 
             bananas = [];
             particles = [];
@@ -1148,7 +1132,7 @@
             });
         });
 
-        // 시작 및 재시작 버튼 이벤트
+        // 시작 및 재시작 버튼 이벤트 (다시 도전하기 클릭 시 초기 캐릭터 선택 화면으로 이동)
         document.getElementById('startBtn').addEventListener('click', () => {
             initAudio();
             startModal.classList.add('hidden');
@@ -1158,9 +1142,12 @@
 
         document.getElementById('restartBtn').addEventListener('click', () => {
             initAudio();
+            playSound('jump');
             gameOverModal.classList.add('hidden');
+            startModal.classList.remove('hidden');
+            gameState = 'START';
             resetGame();
-            gameState = 'PLAYING';
+            renderGame();
         });
 
         // ==========================================
@@ -1349,6 +1336,9 @@
 
             if (player.bounceAnim > 0) {
                 player.bounceAnim = Math.max(0, player.bounceAnim - dt * 5);
+            }
+            if (player.skillAnim > 0) {
+                player.skillAnim = Math.max(0, player.skillAnim - dt * 3.6);
             }
 
             // 2) 바나나 중력 및 충돌 물리 업데이트
@@ -2158,277 +2148,483 @@
         const previewMetaKnightCanvas = document.getElementById('previewMetaKnight');
         const previewShisaCanvas = document.getElementById('previewShisa');
 
-        // 캐릭터 3: 메타나이트 도안(32f22276681d423b8c4eb75581f5a3d6.png) 기반 HD 렌더링
+        // 캐릭터 3: 메타나이트 신규 3D 날개 모델(2b929d1ff80467f2194dda005cd771cd.jpg) 기반 HD 렌더링 (검기 스킬 시에만 앞손 발도)
         function drawMetaKnightModel(c, state) {
             const speedRatio = Math.min(1, Math.abs(state.vx) / state.maxSpeed);
-            const swing = Math.sin(state.bounceAnim * Math.PI) * 0.65;
-            const capeWave = Math.sin(state.clothPhase) * (3.5 + speedRatio * 6);
-            const stride = Math.sin(state.legPhase) * 11;
-            const liftBack = Math.max(0, -Math.sin(state.legPhase)) * 6;
-            const liftFront = Math.max(0, Math.sin(state.legPhase)) * 6;
+            const isAirborne = state.isGrounded === false;
+            const skillAnimVal = state.skillAnim || 0;
+            const isDrawingSword = skillAnimVal > 0.05; // 오직 검기 스킬 연출 시에만 검 발도!
+            const wingFlap =
+                Math.sin(state.clothPhase * 1.15) * (0.06 + speedRatio * 0.09) +
+                (isAirborne ? -0.14 : 0) -
+                Math.sin(Math.max(state.bounceAnim, skillAnimVal) * Math.PI) * 0.16;
+            const stride = Math.sin(state.legPhase) * 10;
+            const liftBack = Math.max(0, -Math.sin(state.legPhase)) * 5.5;
+            const liftFront = Math.max(0, Math.sin(state.legPhase)) * 5.5;
 
             c.save();
             c.lineJoin = 'round';
             c.lineCap = 'round';
 
-            // 1) 뒤쪽 보라색 망토 & 황금 테두리
-            c.save();
-            const capeGrad = c.createLinearGradient(-44, -64, -10, -12);
-            capeGrad.addColorStop(0, '#4c1d95');
-            capeGrad.addColorStop(0.55, '#6d28d9');
-            capeGrad.addColorStop(1, '#2e1065');
-            c.fillStyle = capeGrad;
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 3;
-            c.beginPath();
-            c.moveTo(-14, -66);
-            c.bezierCurveTo(-34 - speedRatio * 5, -52 + capeWave * 0.3, -44 - speedRatio * 9, -26 + capeWave * 0.6, -34 - speedRatio * 7, -8 + capeWave * 0.4);
-            c.lineTo(-14, -14);
-            c.closePath();
-            c.fill();
-            c.stroke();
-
-            c.strokeStyle = '#facc15';
-            c.lineWidth = 2.8;
-            c.beginPath();
-            c.moveTo(-36 - speedRatio * 7, -16 + capeWave * 0.5);
-            c.lineTo(-33 - speedRatio * 6, -9 + capeWave * 0.4);
-            c.lineTo(-22, -12);
-            c.stroke();
-            c.restore();
-
-            // 2) 갈락시아(Galaxia) 황금 가시 보검 (왼쪽 위로 치켜든 도안 구도)
-            c.save();
-            c.translate(-22, -38);
-            c.rotate(-0.12 - swing);
-
-            // 보라+황금 손잡이 끝장식
-            c.fillStyle = '#6d28d9';
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 2.6;
-            c.beginPath();
-            c.moveTo(-2, 4);
-            c.lineTo(-14, 15);
-            c.lineTo(-7, 21);
-            c.lineTo(4, 10);
-            c.closePath();
-            c.fill();
-            c.stroke();
-
-            c.strokeStyle = '#facc15';
-            c.lineWidth = 2.4;
-            c.beginPath();
-            c.moveTo(-13, 14);
-            c.lineTo(-7, 20);
-            c.stroke();
-
-            // 황금 가시 검신
-            const bladeGrad = c.createLinearGradient(-40, -40, 4, 4);
-            bladeGrad.addColorStop(0, '#fef08a');
-            bladeGrad.addColorStop(0.4, '#facc15');
-            bladeGrad.addColorStop(0.75, '#d97706');
-            bladeGrad.addColorStop(1, '#b45309');
-
-            c.fillStyle = bladeGrad;
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 2.8;
-            c.beginPath();
-            c.moveTo(4, 2);
-            c.lineTo(-4, -9);
-            c.lineTo(-13, -13);
-            c.lineTo(-9, -22);
-            c.lineTo(-22, -24);
-            c.lineTo(-20, -34);
-            c.lineTo(-38, -40);
-            c.lineTo(-32, -22);
-            c.lineTo(-22, -18);
-            c.lineTo(-24, -9);
-            c.lineTo(-13, -7);
-            c.lineTo(-9, 4);
-            c.closePath();
-            c.fill();
-            c.stroke();
-
-            // 검신 하이라이트
-            c.strokeStyle = '#fef9c3';
-            c.lineWidth = 2;
-            c.beginPath();
-            c.moveTo(-33, -35);
-            c.lineTo(-7, -7);
-            c.stroke();
-
-            // 가드 중앙 붉은 루비 보석
-            c.fillStyle = '#dc2626';
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 2.2;
-            c.beginPath();
-            c.arc(-3, -2, 4.5, 0, Math.PI * 2);
-            c.fill();
-            c.stroke();
-
-            c.fillStyle = '#fca5a5';
-            c.beginPath();
-            c.arc(-4.3, -3.3, 1.4, 0, Math.PI * 2);
-            c.fill();
-            c.restore();
-
-            // 3) 보라색 광택 신발
-            const drawMetaShoe = (sx, sy, rot) => {
+            // 1) 양쪽 박쥐 날개 (뿔 발톱 + 보라·분홍 날개막 + 날개뼈)
+            const drawBatWing = (attachX, attachY, sideScale, rotOffset) => {
                 c.save();
-                c.translate(sx, sy);
-                c.rotate(rot);
-                const shoeGrad = c.createRadialGradient(2, -7, 2, 0, -4, 15);
-                shoeGrad.addColorStop(0, '#a855f7');
-                shoeGrad.addColorStop(0.55, '#6b21a8');
-                shoeGrad.addColorStop(1, '#3b0764');
-                c.fillStyle = shoeGrad;
-                c.strokeStyle = '#18181b';
-                c.lineWidth = 2.8;
+                c.translate(attachX, attachY);
+                c.scale(sideScale, 1);
+                c.rotate(rotOffset);
+
+                // 날개막 (보라 ~ 분홍빛이 감도는 안쪽 그라데이션)
+                const memGrad = c.createLinearGradient(-12, -28, -46, 18);
+                memGrad.addColorStop(0, '#d896ba');
+                memGrad.addColorStop(0.42, '#8b5cf6');
+                memGrad.addColorStop(1, '#3b1c71');
+                c.fillStyle = memGrad;
+                c.strokeStyle = '#141020';
+                c.lineWidth = 3;
                 c.beginPath();
-                c.ellipse(0, -4, 13, 7.2, 0, 0, Math.PI * 2);
+                c.moveTo(0, -3);
+                c.quadraticCurveTo(-8, -18, -20, -28);
+                c.quadraticCurveTo(-36, -15, -50, 3);
+                // 박쥐 날개 특유의 물결(스캘럽) 하단 막
+                c.quadraticCurveTo(-41, 4, -35, 14);
+                c.quadraticCurveTo(-27, 7, -19, 16);
+                c.quadraticCurveTo(-10, 9, -2, 17);
+                c.closePath();
                 c.fill();
                 c.stroke();
+
+                // 날개 내부 골격(살) 2줄
+                c.strokeStyle = '#2e1065';
+                c.lineWidth = 2.4;
+                c.beginPath();
+                c.moveTo(-20, -25);
+                c.quadraticCurveTo(-29, -5, -35, 14);
+                c.moveTo(-19, -25);
+                c.quadraticCurveTo(-19, -4, -19, 16);
+                c.stroke();
+
+                // 상단 두꺼운 보라·네이비 날개 골격 테두리
+                c.strokeStyle = '#4c1d95';
+                c.lineWidth = 4.2;
+                c.beginPath();
+                c.moveTo(0, -3);
+                c.quadraticCurveTo(-8, -18, -20, -28);
+                c.quadraticCurveTo(-36, -15, -49, 2);
+                c.stroke();
+
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2.2;
+                c.beginPath();
+                c.moveTo(0, -4);
+                c.quadraticCurveTo(-8, -19, -20, -29);
+                c.quadraticCurveTo(-36, -16, -50, 3);
+                c.stroke();
+
+                // 날개 꼭짓점 보라 고리 & 뾰족한 상아색 뿔 발톱
+                c.fillStyle = '#e7e5e4';
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2.4;
+                c.beginPath();
+                c.moveTo(-17, -28);
+                c.quadraticCurveTo(-21, -39, -26, -41);
+                c.quadraticCurveTo(-25, -33, -23, -26);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#6d28d9';
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.ellipse(-20, -27, 4.2, 2.5, -0.45, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+
                 c.restore();
             };
 
-            drawMetaShoe(-10 + stride * 0.6, -1 - liftFront, stride * 0.02);
-            drawMetaShoe(14 - stride * 0.6, -1 - liftBack, -stride * 0.02);
+            // 앞쪽(멀리 있는) 날개 & 뒤쪽(가까운) 날개 전개
+            drawBatWing(13, -55, -0.82, wingFlap * 0.9);
+            drawBatWing(-13, -56, 1, -wingFlap);
 
-            // 4) 둥근 로열 블루 본체 (도안의 파란 몸체)
-            const bodyGrad = c.createRadialGradient(-6, -54, 6, 2, -44, 34);
-            bodyGrad.addColorStop(0, '#3b82f6');
-            bodyGrad.addColorStop(0.55, '#1d4ed8');
-            bodyGrad.addColorStop(1, '#1e3a8a');
+            // 2) 앞코가 뾰족한 메탈릭 퍼플 철제 부츠 (사바톤)
+            const drawArmoredBoot = (bx, by, rot, scaleX) => {
+                c.save();
+                c.translate(bx, by);
+                c.rotate(rot);
+                c.scale(scaleX, 1);
+
+                const bootGrad = c.createLinearGradient(-14, -13, 16, 2);
+                bootGrad.addColorStop(0, '#581c87');
+                bootGrad.addColorStop(0.45, '#c084fc');
+                bootGrad.addColorStop(0.7, '#9333ea');
+                bootGrad.addColorStop(1, '#3b0764');
+
+                c.fillStyle = bootGrad;
+                c.strokeStyle = '#141020';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.moveTo(-14, 0);
+                c.quadraticCurveTo(-15, -11, -2, -12);
+                c.quadraticCurveTo(10, -12, 18, -2);
+                c.quadraticCurveTo(19, 1, 14, 1);
+                c.lineTo(-12, 1);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+                // 부츠 상단 금속 광택 & 마디 라인
+                c.strokeStyle = '#f5d0fe';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(-3, -9);
+                c.quadraticCurveTo(6, -8.5, 13, -3);
+                c.stroke();
+
+                c.strokeStyle = '#2e1065';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(-5, -11.5);
+                c.quadraticCurveTo(-2, -6, -4, 0.5);
+                c.moveTo(2, -10.5);
+                c.quadraticCurveTo(5, -5.5, 3, 0.5);
+                c.stroke();
+
+                c.restore();
+            };
+
+            drawArmoredBoot(14 - stride * 0.55, -1 - liftBack, -stride * 0.018, 0.95);
+            drawArmoredBoot(-9 + stride * 0.65, -0.5 - liftFront, stride * 0.02, 1.04);
+
+            // 3) 깊이감 있는 다크 네이비 블루 구체 본체
+            const bodyGrad = c.createRadialGradient(-7, -54, 5, 0, -43, 33);
+            bodyGrad.addColorStop(0, '#3b4f8c');
+            bodyGrad.addColorStop(0.55, '#1e2b58');
+            bodyGrad.addColorStop(1, '#0f172a');
             c.fillStyle = bodyGrad;
-            c.strokeStyle = '#18181b';
+            c.strokeStyle = '#141020';
             c.lineWidth = 3.2;
             c.beginPath();
-            c.arc(2, -45, 32, 0, Math.PI * 2);
+            c.arc(0, -43, 31, 0, Math.PI * 2);
             c.fill();
             c.stroke();
 
-            // 5) 은빛 메탈릭 가면 (도안처럼 본체 앞면을 둥글고 균형감 있게 감싸는 형태)
-            const maskGrad = c.createLinearGradient(-12, -75, 30, -18);
-            maskGrad.addColorStop(0, '#ffffff');
-            maskGrad.addColorStop(0.32, '#e2e8f0');
-            maskGrad.addColorStop(0.7, '#94a3b8');
-            maskGrad.addColorStop(1, '#475569');
-
-            c.fillStyle = maskGrad;
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 3;
+            // 4) 반대쪽(+x, 진행 방향 앞쪽) 어깨 견갑 테두리 & 평상시 앞손 건틀릿
+            c.save();
+            c.fillStyle = '#4c1d95';
+            c.strokeStyle = '#f59e0b';
+            c.lineWidth = 2.8;
             c.beginPath();
-            c.moveTo(-6, -71);
-            c.quadraticCurveTo(12, -79, 27, -65);
-            c.bezierCurveTo(36, -53, 35, -31, 24, -20);
-            c.quadraticCurveTo(11, -12, -3, -21);
-            c.bezierCurveTo(-13, -33, -13, -57, -6, -71);
+            c.moveTo(22, -57);
+            c.quadraticCurveTo(35, -54, 34, -41);
+            c.quadraticCurveTo(28, -37, 22, -43);
             c.closePath();
             c.fill();
             c.stroke();
+            c.strokeStyle = '#141020';
+            c.lineWidth = 1.8;
+            c.stroke();
 
-            // 가면 중앙 세로 능선 음영
+            // 평상시(검을 뽑지 않았을 때)에만 앞손 건틀릿을 본체 옆에 표시
+            if (!isDrawingSword) {
+                const farHandY = -29 - Math.sin(state.bounceAnim * Math.PI) * 4;
+                c.fillStyle = '#e2e8f0';
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2.8;
+                c.beginPath();
+                c.arc(29, farHandY, 8.2, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#475569';
+                c.beginPath();
+                c.arc(31, farHandY + 0.5, 4.6, 0, Math.PI * 2);
+                c.fill();
+            }
+            c.restore();
+
+            // 5) 3D 입체 은빛 메탈릭 가면 (상단 4갈래 뾰족 볏 + 중앙 세로 능선)
+            c.save();
+            const buildMaskPath = () => {
+                c.beginPath();
+                // 왼쪽 뺨 -> 상단 4갈래 뾰족 크레스트(볏) -> 오른쪽 뺨 -> 뾰족한 턱 끝
+                c.moveTo(-17, -56);
+                c.lineTo(-13, -70); // 1번 볏 끝
+                c.lineTo(-7, -64);
+                c.lineTo(-1, -75);  // 2번 볏 끝
+                c.lineTo(8, -67);   // 중앙 홈
+                c.lineTo(15, -75);  // 3번 볏 끝
+                c.lineTo(20, -64);
+                c.lineTo(26, -69);  // 4번 볏 끝
+                c.lineTo(28, -55);
+                c.bezierCurveTo(32, -41, 29, -24, 21, -18);
+                c.quadraticCurveTo(14, -13, 8.5, -12.5);
+                c.quadraticCurveTo(1, -13.5, -8, -19);
+                c.bezierCurveTo(-18, -26, -20, -42, -17, -56);
+                c.closePath();
+            };
+
+            // 가면 기본 밝은 실버 베이스
+            const maskLeftGrad = c.createLinearGradient(-18, -74, 24, -14);
+            maskLeftGrad.addColorStop(0, '#ffffff');
+            maskLeftGrad.addColorStop(0.45, '#e2e8f0');
+            maskLeftGrad.addColorStop(0.82, '#94a3b8');
+            maskLeftGrad.addColorStop(1, '#64748b');
+            buildMaskPath();
+            c.fillStyle = maskLeftGrad;
+            c.fill();
+
+            // 중앙 능선 기준 오른쪽 면에 입체 음영 추가 (3D 금속 질감)
+            c.save();
+            buildMaskPath();
+            c.clip();
+            const rightShade = c.createLinearGradient(8, -70, 30, -20);
+            rightShade.addColorStop(0, 'rgba(100, 116, 139, 0.12)');
+            rightShade.addColorStop(1, 'rgba(51, 65, 85, 0.36)');
+            c.fillStyle = rightShade;
+            c.fillRect(8.5, -78, 26, 70);
+
+            // 하단 턱 플레이트 베벨 하이라이트 & 음영
             c.strokeStyle = 'rgba(71, 85, 105, 0.45)';
             c.lineWidth = 2;
             c.beginPath();
-            c.moveTo(12, -72);
-            c.quadraticCurveTo(15, -48, 12, -18);
-            c.stroke();
-
-            // 가면 내부 검은 V자 바이저 슬릿
-            c.fillStyle = '#09090b';
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 2;
-            c.beginPath();
-            c.moveTo(-2, -51);
-            c.lineTo(13, -43);
-            c.lineTo(29, -51);
-            c.lineTo(27, -37);
-            c.lineTo(13, -32);
-            c.lineTo(0, -37);
-            c.closePath();
-            c.fill();
-            c.stroke();
-
-            // 6) 날카롭게 빛나는 노란 안광
-            c.save();
-            if (state.bounceAnim > 0.15) {
-                c.shadowColor = '#fde047';
-                c.shadowBlur = 10;
-            }
-            c.fillStyle = '#fde047';
-            c.beginPath();
-            c.moveTo(2, -47);
-            c.lineTo(10, -43);
-            c.lineTo(8.5, -37);
-            c.lineTo(2, -39);
-            c.closePath();
-            c.fill();
-
-            c.beginPath();
-            c.moveTo(25, -47);
-            c.lineTo(17, -43);
-            c.lineTo(18.5, -37);
-            c.lineTo(25, -39);
-            c.closePath();
-            c.fill();
-            c.restore();
-
-            // 7) 왼쪽 어깨 갑옷 (보라 + 황금 테두리)
-            c.fillStyle = '#6d28d9';
-            c.strokeStyle = '#facc15';
-            c.lineWidth = 3.2;
-            c.beginPath();
-            c.ellipse(-16, -47, 11, 9, -0.25, 0, Math.PI * 2);
-            c.fill();
-            c.stroke();
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 2;
-            c.stroke();
-
-            // 8) 오른쪽 흰색 장갑 낀 주먹
-            c.save();
-            const gloveGrad = c.createRadialGradient(31, -36, 2, 32, -34, 10);
-            gloveGrad.addColorStop(0, '#ffffff');
-            gloveGrad.addColorStop(0.7, '#cbd5e1');
-            gloveGrad.addColorStop(1, '#64748b');
-            c.fillStyle = gloveGrad;
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 2.8;
-            c.beginPath();
-            c.arc(32, -34 - Math.sin(state.bounceAnim * Math.PI) * 5, 9, 0, Math.PI * 2);
-            c.fill();
+            c.moveTo(-15, -33);
+            c.quadraticCurveTo(8.5, -26, 27, -33);
             c.stroke();
             c.restore();
 
-            // 9) 오른쪽 어깨 갑옷 (흰색 십자(+) 문양이 새겨진 보라·황금 견갑)
-            c.save();
-            c.translate(27, -54);
-            c.fillStyle = '#6d28d9';
-            c.strokeStyle = '#facc15';
-            c.lineWidth = 3.2;
-            c.beginPath();
-            c.moveTo(0, -13);
-            c.quadraticCurveTo(13, -7, 11, 7);
-            c.quadraticCurveTo(0, 13, -10, 7);
-            c.quadraticCurveTo(-12, -7, 0, -13);
-            c.closePath();
-            c.fill();
+            // 가면 외곽선 마감
+            buildMaskPath();
+            c.strokeStyle = '#141020';
+            c.lineWidth = 3;
             c.stroke();
 
-            c.strokeStyle = '#18181b';
-            c.lineWidth = 2;
+            // 상단 4갈래 볏의 입체 홈 라인 & 중앙 세로 능선
+            c.strokeStyle = '#64748b';
+            c.lineWidth = 2.1;
+            c.beginPath();
+            c.moveTo(-7, -64);
+            c.lineTo(-5, -55);
+            c.moveTo(8, -67);
+            c.lineTo(8.5, -53);
+            c.moveTo(20, -64);
+            c.lineTo(18, -55);
+            // 코~턱 중앙 수직 능선
+            c.moveTo(8.5, -34);
+            c.lineTo(8.5, -13);
             c.stroke();
 
             c.strokeStyle = '#ffffff';
-            c.lineWidth = 3.0;
+            c.lineWidth = 1.8;
             c.beginPath();
-            c.moveTo(0, -7);
-            c.lineTo(0, 6);
-            c.moveTo(-6, -0.5);
-            c.lineTo(6, -0.5);
+            c.moveTo(6.8, -34);
+            c.lineTo(6.8, -14.5);
+            c.stroke();
+
+            // 가면 내부 어두운 바이저 슬릿
+            c.fillStyle = '#14181d';
+            c.strokeStyle = '#0f172a';
+            c.lineWidth = 2.2;
+            c.beginPath();
+            c.moveTo(-10, -49);
+            c.quadraticCurveTo(8.5, -45.5, 24.5, -49);
+            c.lineTo(23.5, -37.5);
+            c.quadraticCurveTo(8.5, -34, -8.5, -37.5);
+            c.closePath();
+            c.fill();
+            c.stroke();
+
+            // 바이저 속 사각형 노란 안광
+            c.save();
+            if (isDrawingSword || state.bounceAnim > 0.15) {
+                c.shadowColor = '#fef08a';
+                c.shadowBlur = 10;
+            }
+            c.fillStyle = '#fef047';
+            if (state.isBlinking && !isDrawingSword) {
+                c.fillRect(-3.5, -43.5, 7.5, 2.4);
+                c.fillRect(13.5, -43.5, 7.5, 2.4);
+            } else {
+                // 왼쪽 사각 노란 눈
+                c.beginPath();
+                c.roundRect(-3.5, -46.2, 7.2, 7.6, 1.5);
+                c.fill();
+                // 오른쪽 사각 노란 눈
+                c.beginPath();
+                c.roundRect(13.5, -46.2, 7.2, 7.6, 1.5);
+                c.fill();
+            }
+            c.restore();
+            c.restore();
+
+            // 6) 몸쪽(-x) 회색 손등 장갑(건틀릿) 주먹 (항상 깔끔하게 몸 옆을 지킴)
+            c.save();
+            const nearHandX = -20;
+            const nearHandY = -27 + Math.sin(state.legPhase) * 1.8;
+            const gloveGrad = c.createRadialGradient(nearHandX - 2, nearHandY - 3, 2, nearHandX, nearHandY, 11);
+            gloveGrad.addColorStop(0, '#ffffff');
+            gloveGrad.addColorStop(0.65, '#cbd5e1');
+            gloveGrad.addColorStop(1, '#64748b');
+            c.fillStyle = gloveGrad;
+            c.strokeStyle = '#141020';
+            c.lineWidth = 2.8;
+            c.beginPath();
+            c.arc(nearHandX, nearHandY, 9.5, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            // 손등 어두운 차콜 그레이 보호 패드
+            c.fillStyle = '#334155';
+            c.strokeStyle = '#1e293b';
+            c.lineWidth = 1.8;
+            c.beginPath();
+            c.ellipse(nearHandX - 1.5, nearHandY + 1, 5.6, 5.0, 0.2, 0, Math.PI * 2);
+            c.fill();
             c.stroke();
             c.restore();
+
+            // 7) 몸쪽(-x) 어깨 갑옷 (보라·오렌지골드 테두리 + 고유 흰색 'M' 문양)
+            c.save();
+            c.translate(-21, -46);
+
+            const pauldronGrad = c.createLinearGradient(-18, -14, 10, 10);
+            pauldronGrad.addColorStop(0, '#5b21b6');
+            pauldronGrad.addColorStop(0.55, '#4c1d95');
+            pauldronGrad.addColorStop(1, '#2e1065');
+
+            // 바깥쪽 날렵하게 솟은 견갑 실루엣
+            c.fillStyle = pauldronGrad;
+            c.strokeStyle = '#141020';
+            c.lineWidth = 3;
+            c.beginPath();
+            c.moveTo(11, 2);
+            c.quadraticCurveTo(12, -8, -1, -9);
+            c.quadraticCurveTo(-11, -10, -17, -16);
+            c.quadraticCurveTo(-19, -2, -10, 8);
+            c.quadraticCurveTo(2, 10, 11, 2);
+            c.closePath();
+            c.fill();
+            c.stroke();
+
+            // 견갑 오렌지·골드 테두리 라인
+            c.strokeStyle = '#f59e0b';
+            c.lineWidth = 2.8;
+            c.beginPath();
+            c.moveTo(9.5, 1.5);
+            c.quadraticCurveTo(0, 7.5, -9, 6);
+            c.quadraticCurveTo(-15.5, -1, -15.5, -13);
+            c.stroke();
+
+            // 메타나이트 고유 흰색 'M' 엠블럼
+            c.strokeStyle = '#f8fafc';
+            c.lineWidth = 2.1;
+            c.beginPath();
+            c.moveTo(-6.5, 1.5);
+            c.lineTo(-5.5, -5.2);
+            c.lineTo(-1.5, -1.2);
+            c.lineTo(2.5, -5.2);
+            c.lineTo(3.5, 1.5);
+            c.moveTo(-1.5, -5.5);
+            c.lineTo(-1.5, 2.2);
+            c.stroke();
+            c.restore();
+
+            // 8) 검기 스킬 발동 시에만 반대쪽 앞손(+x, 몸 바깥 전방)으로 갈락시아 보검 발도 & 참격 연출!
+            if (isDrawingSword) {
+                const anim = skillAnimVal; // 1.0 -> 0.0
+                const slashAlpha = Math.min(1, anim * 1.35);
+                const handPivotX = 32;
+                const handPivotY = -33;
+
+                // 몸에 전혀 가려지지 않는 전방 황금·보라빛 발도 참격 아크 이펙트
+                c.save();
+                c.globalAlpha = slashAlpha * 0.88;
+                const arcGrad = c.createLinearGradient(26, -92, 86, -4);
+                arcGrad.addColorStop(0, '#c084fc');
+                arcGrad.addColorStop(0.5, '#fef08a');
+                arcGrad.addColorStop(1, '#f59e0b');
+                c.fillStyle = arcGrad;
+                c.beginPath();
+                c.moveTo(26, -90);
+                c.bezierCurveTo(84, -76, 90, -18, 34, -2);
+                c.bezierCurveTo(68, -20, 64, -68, 26, -90);
+                c.closePath();
+                c.fill();
+                c.restore();
+
+                // 앞손(+x)에서 전방으로 시원하게 뻗어 나오는 갈락시아 보검 스윙
+                c.save();
+                const swingAngle = -0.95 + (1 - anim) * 1.5;
+                c.translate(handPivotX, handPivotY);
+                c.rotate(swingAngle);
+
+                // 보라·금색 손잡이
+                c.fillStyle = '#6d28d9';
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2.4;
+                c.beginPath();
+                c.roundRect(-6, -3.2, 14, 6.4, 2);
+                c.fill();
+                c.stroke();
+
+                // 6갈래 황금 가시 검신 (몸 바깥 전방으로 큼직하게 표시)
+                const bladeGrad = c.createLinearGradient(6, -6, 58, 0);
+                bladeGrad.addColorStop(0, '#d97706');
+                bladeGrad.addColorStop(0.45, '#facc15');
+                bladeGrad.addColorStop(1, '#fef9c3');
+                c.fillStyle = bladeGrad;
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2.6;
+                c.beginPath();
+                c.moveTo(8, -4.5);
+                c.lineTo(19, -12);
+                c.lineTo(17, -5.5);
+                c.lineTo(32, -13);
+                c.lineTo(30, -5.5);
+                c.lineTo(45, -12);
+                c.lineTo(60, 0);
+                c.lineTo(45, 12);
+                c.lineTo(30, 5.5);
+                c.lineTo(32, 13);
+                c.lineTo(17, 5.5);
+                c.lineTo(19, 12);
+                c.lineTo(8, 4.5);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+                // 검신 중앙 하이라이트 라인
+                c.strokeStyle = '#ffffff';
+                c.lineWidth = 1.8;
+                c.beginPath();
+                c.moveTo(13, 0);
+                c.lineTo(52, 0);
+                c.stroke();
+
+                // 가드 중앙 붉은 루비 보석
+                c.fillStyle = '#dc2626';
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.arc(9.5, 0, 4.4, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+
+                // 검 자루를 쥐고 앞으로 휘두르는 반대쪽 앞손 건틀릿
+                c.fillStyle = '#e2e8f0';
+                c.strokeStyle = '#141020';
+                c.lineWidth = 2.6;
+                c.beginPath();
+                c.arc(0, 0, 8.0, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#475569';
+                c.beginPath();
+                c.arc(1.5, 0.5, 4.4, 0, Math.PI * 2);
+                c.fill();
+                c.restore();
+            }
 
             c.restore();
         }
@@ -2660,6 +2856,7 @@
                 legPhase: Math.sin(t * 3) * 0.35,
                 clothPhase: t * 4.2,
                 bounceAnim: (Math.sin(t * 2.4) > 0.88) ? 0.8 : 0,
+                skillAnim: 0,
                 isBlinking: Math.sin(t * 1.7) > 0.96
             };
 
@@ -2676,7 +2873,7 @@
 
             drawCardPreview(previewNinjaCanvas, drawNinjaModel, 62, 92, 0.92);
             drawCardPreview(previewChiikawaCanvas, drawChiikawaModel, 60, 92, 0.92);
-            drawCardPreview(previewMetaKnightCanvas, drawMetaKnightModel, 76, 92, 0.82);
+            drawCardPreview(previewMetaKnightCanvas, drawMetaKnightModel, 70, 95, 0.88);
             drawCardPreview(previewShisaCanvas, drawShisaModel, 65, 92, 0.92);
         }
 
