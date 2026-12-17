@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>바나나 바운스 - 하늘 높이 튕겨라!</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,6 +15,7 @@
             touch-action: manipulation;
             user-select: none;
             -webkit-user-select: none;
+            overscroll-behavior: none;
         }
 
         /* 캔버스 기본 스타일 */
@@ -23,6 +24,12 @@
             width: 100%;
             height: 100%;
             border-radius: 1rem;
+        }
+
+        /* PC 기본 4:3 정비율 캔버스 크기 */
+        .desktop-canvas-box {
+            width: min(100%, calc(66vh * 4 / 3));
+            aspect-ratio: 4 / 3;
         }
 
         /* 아케이드 스타일 3D 게임 버튼 */
@@ -95,6 +102,16 @@
             animation: floatSlow 2.4s ease-in-out infinite;
         }
 
+        /* 스마트폰 가로 회전 유도 애니메이션 */
+        @keyframes phoneTiltLandscape {
+            0%, 15% { transform: rotate(0deg) scale(1); }
+            55%, 85% { transform: rotate(-90deg) scale(1.06); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .rotate-phone-anim {
+            animation: phoneTiltLandscape 2.3s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+        }
+
         /* 캐릭터 선택 카드 스타일 */
         .char-card {
             transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -111,158 +128,467 @@
             box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
             transform: translateY(-3px) scale(1.02);
         }
+
+        /* =========================================================
+           PC 기본 레이아웃 vs 모바일 가로 전용 양손 게임패드 레이아웃
+           ========================================================= */
+        #dpadGroup,
+        #actionPadGroup {
+            display: contents;
+        }
+
+        /* 모바일 가로 게임패드 모드 활성화 시 3열 콘솔 레이아웃으로 전환 */
+        body.mobile-gamepad-mode {
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+
+        body.mobile-gamepad-mode #appStage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+            box-sizing: border-box;
+        }
+
+        body.mobile-gamepad-mode #gameShell {
+            max-width: none !important;
+            width: 100% !important;
+            height: 100% !important;
+            display: grid !important;
+            grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr);
+            grid-template-rows: auto 1fr;
+            gap: 6px 10px;
+            align-items: stretch;
+        }
+
+        body.mobile-gamepad-mode #topHudBar,
+        body.mobile-gamepad-mode #bottomControlsBar {
+            display: contents !important;
+        }
+
+        /* 왼쪽 상단: 컴팩트 스코어보드 */
+        body.mobile-gamepad-mode #hudStatsGroup {
+            grid-column: 1;
+            grid-row: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 6px 8px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+        }
+
+        body.mobile-gamepad-mode #hudTitleBox {
+            justify-content: center;
+            padding-bottom: 2px;
+            border-bottom: 1px solid #fde68a;
+        }
+
+        body.mobile-gamepad-mode #hudTitleBox h1 {
+            font-size: 0.82rem;
+        }
+
+        body.mobile-gamepad-mode #hudBadgesBox {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 3px;
+            font-size: 0.75rem;
+        }
+
+        body.mobile-gamepad-mode #bestBadgeBox {
+            display: flex !important;
+        }
+
+        /* 왼쪽 하단: 왼손 방향키 패드 (◀ / ▶) */
+        body.mobile-gamepad-mode #dpadGroup {
+            grid-column: 1;
+            grid-row: 2;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            align-content: end;
+            padding-bottom: 4px;
+        }
+
+        body.mobile-gamepad-mode #btnLeft,
+        body.mobile-gamepad-mode #btnRight {
+            max-width: none !important;
+            width: 100%;
+            height: 76px;
+            padding: 0 !important;
+            border-radius: 18px;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        body.mobile-gamepad-mode #btnLeft .btn-label-text,
+        body.mobile-gamepad-mode #btnRight .btn-label-text {
+            font-size: 0.7rem;
+            opacity: 0.92;
+        }
+
+        /* 중앙: 4:3 정비율 메인 게임 캔버스 */
+        body.mobile-gamepad-mode #canvasContainer {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            align-self: center;
+            justify-self: center;
+            border-width: 3px;
+            border-radius: 16px;
+        }
+
+        body.mobile-gamepad-mode #canvasContainer canvas#gameCanvas {
+            border-radius: 13px;
+        }
+
+        /* 오른쪽 상단: 사운드 / 전체화면 / 회전해제 유틸 버튼 */
+        body.mobile-gamepad-mode #hudUtilityGroup {
+            grid-column: 3;
+            grid-row: 1;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        body.mobile-gamepad-mode .sound-label-text {
+            display: none;
+        }
+
+        /* 오른쪽 하단: 오른손 액션 패드 (위: 스킬, 아래: 큼직한 점프) */
+        body.mobile-gamepad-mode #actionPadGroup {
+            grid-column: 3;
+            grid-row: 2;
+            display: flex !important;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 9px;
+            padding-bottom: 4px;
+        }
+
+        body.mobile-gamepad-mode #btnSkill {
+            order: 1 !important;
+            width: 100%;
+            height: 54px;
+            padding: 0 6px !important;
+            border-radius: 16px;
+            font-size: 0.82rem;
+        }
+
+        body.mobile-gamepad-mode #btnJump {
+            order: 2 !important;
+            width: 100%;
+            height: 76px;
+            padding: 0 6px !important;
+            border-radius: 18px;
+            font-size: 1.05rem;
+        }
+
+        /* 모바일 가로모드 내부 시작/게임오버 모달 한눈에 들어오도록 컴팩트 조정 */
+        body.mobile-gamepad-mode #startModal,
+        body.mobile-gamepad-mode #gameOverModal {
+            padding: 6px !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .modal-card {
+            padding: 8px 12px !important;
+            border-radius: 16px !important;
+            max-width: 96% !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .modal-title-row {
+            margin-bottom: 2px !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .modal-title-row h2 {
+            font-size: 1.15rem !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .modal-desc {
+            font-size: 0.68rem !important;
+            margin-bottom: 5px !important;
+            line-height: 1.25 !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .char-section-wrap {
+            margin-bottom: 5px !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .char-section-title {
+            font-size: 0.72rem !important;
+            margin-bottom: 3px !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .char-select-btn {
+            padding: 3px 2px !important;
+            border-radius: 10px !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .char-select-btn canvas {
+            width: 44px !important;
+            height: 38px !important;
+            margin-bottom: 1px !important;
+        }
+
+        body.mobile-gamepad-mode #startModal .char-tip-box {
+            padding: 4px 8px !important;
+            margin-bottom: 6px !important;
+            font-size: 0.65rem !important;
+        }
+
+        body.mobile-gamepad-mode #startModal #startBtn {
+            padding: 6px 0 !important;
+            font-size: 0.98rem !important;
+            border-radius: 12px !important;
+        }
+
+        body.mobile-gamepad-mode #gameOverModal .gameover-card {
+            padding: 10px 14px !important;
+            border-radius: 16px !important;
+            max-width: 92% !important;
+        }
+
+        body.mobile-gamepad-mode #gameOverModal .gameover-emoji {
+            font-size: 1.5rem !important;
+            margin-bottom: 0 !important;
+        }
+
+        body.mobile-gamepad-mode #gameOverModal h2 {
+            font-size: 1.15rem !important;
+            margin-bottom: 2px !important;
+        }
+
+        body.mobile-gamepad-mode #gameOverModal .gameover-stats {
+            margin: 5px 0 !important;
+            gap: 6px !important;
+        }
+
+        body.mobile-gamepad-mode #gameOverModal .gameover-stats > div {
+            padding: 5px !important;
+        }
+
+        body.mobile-gamepad-mode #gameOverModal .gameover-best {
+            padding: 4px 10px !important;
+            margin-bottom: 7px !important;
+            font-size: 0.72rem !important;
+        }
+
+        body.mobile-gamepad-mode #gameOverModal #restartBtn {
+            padding: 6px 0 !important;
+            font-size: 0.98rem !important;
+            border-radius: 12px !important;
+        }
     </style>
 </head>
 <body class="h-[100dvh] sm:h-auto sm:min-h-screen flex flex-col items-center justify-center p-1.5 sm:p-4 overflow-hidden sm:overflow-x-hidden">
 
-    <!-- 전체 게임 래퍼 -->
-    <div class="w-full max-w-4xl h-full sm:h-auto flex flex-col items-center justify-between sm:justify-center gap-1.5 sm:gap-3">
-
-        <!-- 상단 상태바 (캔버스 외부 배치) -->
-        <div class="w-full shrink-0 bg-white/90 backdrop-blur-md rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2.5 shadow-xl border-2 border-white/60 flex items-center justify-between gap-1.5 sm:gap-2">
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="text-xl sm:text-3xl">🍌</span>
-                <h1 class="text-sm sm:text-2xl text-amber-900 tracking-wide whitespace-nowrap">바나나 바운스</h1>
-            </div>
-
-            <!-- 실시간 스코어 및 생존 시간 -->
-            <div class="flex items-center gap-1.5 sm:gap-5 text-xs sm:text-lg">
-                <div class="bg-amber-100 border border-amber-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-amber-900 flex items-center gap-1 whitespace-nowrap">
-                    <span>⏱️</span>
-                    <span id="timeDisplay" class="font-bold text-amber-700">0.0초</span>
-                </div>
-                <div class="bg-yellow-100 border border-yellow-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-yellow-900 flex items-center gap-1 whitespace-nowrap">
-                    <span>⭐</span>
-                    <span id="scoreDisplay" class="font-bold text-yellow-700">0</span>
-                </div>
-                <div class="hidden sm:flex bg-sky-100 border border-sky-300 px-3 py-1 rounded-xl text-sky-900 items-center gap-1.5">
-                    <span>🏆 최고:</span>
-                    <span id="bestDisplay" class="font-bold text-sky-700">0.0초</span>
+    <!-- 모바일 세로 접속 시 가로 회전 유도 & 자동 일시정지 오버레이 (A안) -->
+    <div id="rotateOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center">
+        <div class="bg-white/95 rounded-3xl p-6 max-w-xs w-full shadow-2xl border-4 border-yellow-300 flex flex-col items-center">
+            <!-- 폰 회전 아이콘 애니메이션 -->
+            <div class="relative w-24 h-20 flex items-center justify-center mb-2">
+                <div class="rotate-phone-anim w-12 h-20 rounded-2xl bg-slate-800 border-[3px] border-amber-400 shadow-lg flex flex-col items-center justify-between py-1.5">
+                    <div class="w-4 h-1 rounded-full bg-slate-500"></div>
+                    <span class="text-xl">🍌</span>
+                    <div class="w-2.5 h-2.5 rounded-full border border-slate-500"></div>
                 </div>
             </div>
 
-            <!-- 사운드 및 다시하기 컨트롤 버튼 -->
-            <div class="flex items-center gap-2">
-                <button id="soundToggleBtn" class="px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-base transition whitespace-nowrap" title="효과음 켜기/끄기">
-                    🔊 소리 켜짐
-                </button>
+            <h2 class="text-2xl text-amber-900 mb-1">가로로 돌려주세요! 🔄</h2>
+            <p class="text-slate-600 font-sans text-xs leading-relaxed mb-3">
+                바나나 바운스는 <strong class="text-amber-700">4:3 가로 비율과 양손 패드</strong>에서 가장 쾌적하게 즐길 수 있어요!
+            </p>
+
+            <!-- 게임 진행 중 세로로 기울였을 때 안심 일시정지 배지 -->
+            <div id="pauseNoticeBadge" class="hidden w-full bg-amber-100 border border-amber-300 text-amber-900 rounded-xl py-1.5 px-3 text-xs mb-3">
+                ⏸️ 게임이 안전하게 일시정지되었어요!
             </div>
+
+            <!-- 원터치 강제 90도 가로 회전 버튼 (iOS/카톡 세로 회전 잠금 유저용) -->
+            <button id="btnForceRotate" type="button" class="game-btn w-full py-3 px-3 rounded-2xl text-base tracking-wide mb-2.5 cursor-pointer flex items-center justify-center gap-1.5">
+                <span>🔄</span> <span>세로잠금 안 풀고 바로 가로 회전</span>
+            </button>
+
+            <!-- 전체화면 + 자동 가로 전환 버튼 -->
+            <button id="btnFullscreenRotate" type="button" class="game-btn-blue w-full py-2.5 px-3 rounded-2xl text-sm tracking-wide cursor-pointer flex items-center justify-center gap-1.5">
+                <span>⛶</span> <span>전체화면으로 가로 시작</span>
+            </button>
         </div>
+    </div>
 
-        <!-- 메인 게임 캔버스 컨테이너 -->
-        <div id="canvasContainer" class="relative w-full flex-1 min-h-0 max-h-[460px] sm:flex-none sm:aspect-[4/3] sm:min-h-[460px] sm:max-h-[68vh] bg-sky-200 rounded-2xl shadow-2xl border-2 sm:border-4 border-white/80 overflow-hidden">
-            <canvas id="gameCanvas"></canvas>
+    <!-- 전체 스테이지 (강제 90도 가로 회전 시 이 컨테이너가 회전함) -->
+    <div id="appStage" class="w-full h-full sm:h-auto flex flex-col items-center justify-center">
 
-            <!-- 시작 화면 & 캐릭터 선택 오버레이 -->
-            <div id="startModal" class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-6 text-center z-10 overflow-y-auto">
-                <div class="bg-white/95 rounded-2xl sm:rounded-3xl p-3 sm:p-6 max-w-lg w-full shadow-2xl border-2 sm:border-4 border-yellow-300 my-auto">
-                    <div class="flex items-center justify-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-                        <span class="text-2xl sm:text-4xl floating-banana inline-block">🍌</span>
-                        <h2 class="text-xl sm:text-3xl text-amber-900">바나나 바운스!</h2>
+        <!-- 전체 게임 셸 (PC: 상하 3단 / 모바일 가로: 좌-중앙(4:3)-우 양손 패드) -->
+        <div id="gameShell" class="w-full max-w-4xl h-full sm:h-auto flex flex-col items-center justify-between sm:justify-center gap-1.5 sm:gap-3">
+
+            <!-- 상단 상태바 (모바일 가로모드에서는 좌/우 상단 위젯으로 자동 분리) -->
+            <div id="topHudBar" class="w-full shrink-0 bg-white/90 backdrop-blur-md rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2.5 shadow-xl border-2 border-white/60 flex items-center justify-between gap-1.5 sm:gap-2">
+                <!-- 스코어 및 타이틀 그룹 -->
+                <div id="hudStatsGroup" class="flex items-center justify-between flex-1 sm:flex-initial gap-2 sm:gap-5">
+                    <div id="hudTitleBox" class="flex items-center gap-1.5 sm:gap-2">
+                        <span class="text-lg sm:text-3xl">🍌</span>
+                        <h1 class="text-sm sm:text-2xl text-amber-900 tracking-wide whitespace-nowrap">바나나 바운스</h1>
                     </div>
-                    <p class="text-slate-600 font-sans text-[11px] sm:text-sm leading-snug mb-2 sm:mb-3">
-                        하늘에서 떨어지는 바나나를 바닥에 닿기 전에 받아내세요!<br>
-                        <strong class="text-amber-600">부딪히는 방향</strong>에 따라 바나나가 튀어 오르는 각도가 달라집니다.
-                    </p>
 
-                    <!-- 캐릭터 선택 영역 -->
-                    <div class="mb-2 sm:mb-3">
-                        <div class="text-xs sm:text-base text-amber-900 mb-1.5 sm:mb-2">✨ 플레이할 캐릭터를 선택하세요 ✨</div>
-                        <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
-                            <!-- 캐릭터 1: 바이오스파크 -->
-                            <button type="button" data-char="ninja" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
-                                <canvas id="previewNinja" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
-                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">바이오스파크</span>
-                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">황금장식 & 망토</span>
-                            </button>
-
-                            <!-- 캐릭터 2: 치이카와 -->
-                            <button type="button" data-char="chiikawa" class="char-select-btn char-card selected rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
-                                <canvas id="previewChiikawa" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
-                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">치이카와</span>
-                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">곰돌이 크로스백</span>
-                            </button>
-
-                            <!-- 캐릭터 3: 메타나이트 -->
-                            <button type="button" data-char="metaknight" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
-                                <canvas id="previewMetaKnight" width="135" height="105" class="w-[56px] h-[44px] sm:w-[88px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
-                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">메타나이트</span>
-                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">갈락시아 검 & 가면</span>
-                            </button>
-
-                            <!-- 캐릭터 4: 시사 -->
-                            <button type="button" data-char="shisa" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
-                                <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
-                                <canvas id="previewShisa" width="130" height="105" class="w-[54px] h-[44px] sm:w-[84px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
-                                <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">시사</span>
-                                <span class="hidden sm:block text-[10px] font-sans text-slate-500">갈색 눈썹 & 갈기</span>
-                            </button>
+                    <!-- 실시간 스코어 및 생존 시간 -->
+                    <div id="hudBadgesBox" class="flex items-center gap-1.5 sm:gap-4 text-xs sm:text-lg">
+                        <div class="bg-amber-100 border border-amber-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-amber-900 flex items-center justify-between gap-1 whitespace-nowrap">
+                            <span>⏱️</span>
+                            <span id="timeDisplay" class="font-bold text-amber-700">0.0초</span>
+                        </div>
+                        <div class="bg-yellow-100 border border-yellow-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-yellow-900 flex items-center justify-between gap-1 whitespace-nowrap">
+                            <span>⭐</span>
+                            <span id="scoreDisplay" class="font-bold text-yellow-700">0</span>
+                        </div>
+                        <div id="bestBadgeBox" class="hidden sm:flex bg-sky-100 border border-sky-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-sky-900 items-center justify-between gap-1 whitespace-nowrap">
+                            <span>🏆</span>
+                            <span id="bestDisplay" class="font-bold text-sky-700">0.0초</span>
                         </div>
                     </div>
+                </div>
 
-                    <div class="bg-amber-50 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 mb-2 sm:mb-3.5 text-[11px] sm:text-xs text-amber-900 font-sans border border-amber-200 space-y-0.5">
-                        <div>⌨️ <strong>PC:</strong> ←→ 이동 (두 번 입력 시 대시💨), ↑ 점프, ↓ 스킬</div>
-                        <div>📱 <strong>모바일:</strong> 화면 탭 점프 · 더블탭 스킬 · 좌/우 두 번 탭 대시!</div>
-                    </div>
-                    <button id="startBtn" class="game-btn w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-lg sm:text-2xl tracking-wider cursor-pointer">
-                        게임 시작하기 🚀
+                <!-- 사운드 / 전체화면 / 강제회전 복귀 유틸리티 그룹 -->
+                <div id="hudUtilityGroup" class="flex items-center gap-1.5">
+                    <button id="unrotateBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs sm:text-sm shadow transition whitespace-nowrap" title="90도 강제 회전 해제">
+                        🔄
+                    </button>
+                    <button id="fullscreenToggleBtn" type="button" class="sm:hidden px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm shadow transition whitespace-nowrap" title="전체화면 전환">
+                        ⛶
+                    </button>
+                    <button id="soundToggleBtn" type="button" class="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/90 sm:bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-base shadow sm:shadow-none transition whitespace-nowrap" title="효과음 켜기/끄기">
+                        <span id="soundIconSpan">🔊</span><span class="sound-label-text"> 소리 켜짐</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 게임 오버 화면 오버레이 -->
-            <div id="gameOverModal" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-6 text-center z-10 overflow-y-auto">
-                <div class="bg-white/95 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 max-w-md w-full shadow-2xl border-2 sm:border-4 border-rose-300 my-auto">
-                    <div class="text-3xl sm:text-5xl mb-0.5 sm:mb-1">💥🍌</div>
-                    <h2 class="text-xl sm:text-3xl text-rose-600 mb-0.5 sm:mb-1">바나나가 떨어졌어요!</h2>
-                    <p id="newRecordBadge" class="hidden inline-block bg-yellow-300 text-amber-950 px-3 py-0.5 rounded-full text-xs sm:text-sm mb-1.5 animate-bounce">
-                        🎉 신기록 달성! 🎉
-                    </p>
+            <!-- 메인 게임 캔버스 컨테이너 (4:3 정비율 유지) -->
+            <div id="canvasContainer" class="desktop-canvas-box relative bg-sky-200 rounded-2xl shadow-2xl border-2 sm:border-4 border-white/80 overflow-hidden">
+                <canvas id="gameCanvas"></canvas>
 
-                    <div class="grid grid-cols-2 gap-2 my-2 sm:my-3">
-                        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
-                            <div class="text-[11px] sm:text-xs text-amber-700 font-sans">버틴 시간</div>
-                            <div id="finalTime" class="text-lg sm:text-2xl text-amber-900 mt-0.5">0.0초</div>
+                <!-- 시작 화면 & 캐릭터 선택 오버레이 -->
+                <div id="startModal" class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-6 text-center z-10 overflow-y-auto">
+                    <div class="modal-card bg-white/95 rounded-2xl sm:rounded-3xl p-3 sm:p-6 max-w-lg w-full shadow-2xl border-2 sm:border-4 border-yellow-300 my-auto">
+                        <div class="modal-title-row flex items-center justify-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
+                            <span class="text-2xl sm:text-4xl floating-banana inline-block">🍌</span>
+                            <h2 class="text-xl sm:text-3xl text-amber-900">바나나 바운스!</h2>
                         </div>
-                        <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
-                            <div class="text-[11px] sm:text-xs text-yellow-700 font-sans">총 튕긴 횟수</div>
-                            <div id="finalBounces" class="text-lg sm:text-2xl text-yellow-900 mt-0.5">0회</div>
+                        <p class="modal-desc text-slate-600 font-sans text-[11px] sm:text-sm leading-snug mb-2 sm:mb-3">
+                            하늘에서 떨어지는 바나나를 바닥에 닿기 전에 받아내세요!<br>
+                            <strong class="text-amber-600">부딪히는 방향</strong>에 따라 튀어 오르는 각도가 달라집니다.
+                        </p>
+
+                        <!-- 캐릭터 선택 영역 -->
+                        <div class="char-section-wrap mb-2 sm:mb-3">
+                            <div class="char-section-title text-xs sm:text-base text-amber-900 mb-1.5 sm:mb-2">✨ 플레이할 캐릭터를 선택하세요 ✨</div>
+                            <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                                <!-- 캐릭터 1: 바이오스파크 -->
+                                <button type="button" data-char="ninja" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                    <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                    <canvas id="previewNinja" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                    <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">바이오스파크</span>
+                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">황금장식 & 망토</span>
+                                </button>
+
+                                <!-- 캐릭터 2: 치이카와 -->
+                                <button type="button" data-char="chiikawa" class="char-select-btn char-card selected rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                    <span class="check-badge absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                    <canvas id="previewChiikawa" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                    <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">치이카와</span>
+                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">곰돌이 크로스백</span>
+                                </button>
+
+                                <!-- 캐릭터 3: 메타나이트 -->
+                                <button type="button" data-char="metaknight" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                    <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                    <canvas id="previewMetaKnight" width="135" height="105" class="w-[56px] h-[44px] sm:w-[88px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                    <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">메타나이트</span>
+                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">박쥐날개 & 검기</span>
+                                </button>
+
+                                <!-- 캐릭터 4: 시사 -->
+                                <button type="button" data-char="shisa" class="char-select-btn char-card rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex flex-col items-center cursor-pointer relative">
+                                    <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
+                                    <canvas id="previewShisa" width="130" height="105" class="w-[54px] h-[44px] sm:w-[84px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
+                                    <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">시사</span>
+                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">갈색 눈썹 & 갈기</span>
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="bg-sky-50 border border-sky-200 rounded-xl py-1.5 sm:py-2 px-4 mb-3 sm:mb-4 text-sky-900 text-xs sm:text-sm">
-                        🏆 최고 생존 기록: <span id="finalBestTime" class="font-bold">0.0초</span>
+                        <div class="char-tip-box bg-amber-50 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 mb-2 sm:mb-3.5 text-[11px] sm:text-xs text-amber-900 font-sans border border-amber-200 space-y-0.5">
+                            <div class="hidden sm:block">⌨️ <strong>PC:</strong> ←→ 이동 (두 번 입력 대시💨), ↑ 점프, ↓ 스킬, Space 시작</div>
+                            <div>📱 <strong>조작:</strong> 좌/우 이동 (두 번 탭 대시💨) · 점프 · 스킬 (화면 탭/더블탭 지원)</div>
+                        </div>
+                        <button id="startBtn" class="game-btn w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-lg sm:text-2xl tracking-wider cursor-pointer">
+                            게임 시작하기 🚀
+                        </button>
                     </div>
+                </div>
 
-                    <button id="restartBtn" class="game-btn-green w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-lg sm:text-2xl tracking-wider cursor-pointer">
-                        다시 도전하기 🔄
+                <!-- 게임 오버 화면 오버레이 -->
+                <div id="gameOverModal" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-6 text-center z-10 overflow-y-auto">
+                    <div class="gameover-card bg-white/95 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 max-w-md w-full shadow-2xl border-2 sm:border-4 border-rose-300 my-auto">
+                        <div class="gameover-emoji text-3xl sm:text-5xl mb-0.5 sm:mb-1">💥🍌</div>
+                        <h2 class="text-xl sm:text-3xl text-rose-600 mb-0.5 sm:mb-1">바나나가 떨어졌어요!</h2>
+                        <p id="newRecordBadge" class="hidden inline-block bg-yellow-300 text-amber-950 px-3 py-0.5 rounded-full text-xs sm:text-sm mb-1.5 animate-bounce">
+                            🎉 신기록 달성! 🎉
+                        </p>
+
+                        <div class="gameover-stats grid grid-cols-2 gap-2 my-2 sm:my-3">
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                                <div class="text-[11px] sm:text-xs text-amber-700 font-sans">버틴 시간</div>
+                                <div id="finalTime" class="text-lg sm:text-2xl text-amber-900 mt-0.5">0.0초</div>
+                            </div>
+                            <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                                <div class="text-[11px] sm:text-xs text-yellow-700 font-sans">총 튕긴 횟수</div>
+                                <div id="finalBounces" class="text-lg sm:text-2xl text-yellow-900 mt-0.5">0회</div>
+                            </div>
+                        </div>
+
+                        <div class="gameover-best bg-sky-50 border border-sky-200 rounded-xl py-1.5 sm:py-2 px-4 mb-3 sm:mb-4 text-sky-900 text-xs sm:text-sm">
+                            🏆 최고 생존 기록: <span id="finalBestTime" class="font-bold">0.0초</span>
+                        </div>
+
+                        <button id="restartBtn" class="game-btn-green w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-lg sm:text-2xl tracking-wider cursor-pointer">
+                            다시 도전하기 🔄
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 조작 버튼 영역 (PC: 하단 1줄 배치 / 모바일 가로: 왼손 방향패드 & 오른손 액션패드로 좌우 분리) -->
+            <div id="bottomControlsBar" class="w-full shrink-0 flex items-center justify-center gap-1.5 sm:gap-5 pt-0.5 pb-1 sm:pt-1 sm:pb-2">
+                <!-- 왼손 방향키 그룹 -->
+                <div id="dpadGroup">
+                    <button id="btnLeft" class="order-1 game-btn-blue flex-1 max-w-[130px] py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none whitespace-nowrap" aria-label="왼쪽 이동">
+                        <span>◀</span> <span class="btn-label-text text-xs sm:text-lg">왼쪽</span>
+                    </button>
+
+                    <button id="btnRight" class="order-4 game-btn-blue flex-1 max-w-[130px] py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-xl sm:text-2xl flex items-center justify-center gap-1 select-none whitespace-nowrap" aria-label="오른쪽 이동">
+                        <span class="btn-label-text text-xs sm:text-lg">오른쪽</span> <span>▶</span>
+                    </button>
+                </div>
+
+                <!-- 오른손 점프 & 스킬 그룹 -->
+                <div id="actionPadGroup">
+                    <button id="btnJump" class="order-2 game-btn px-3 sm:px-7 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs sm:text-xl flex items-center justify-center gap-1 select-none whitespace-nowrap" aria-label="점프">
+                        <span>⏫</span> <span>점프</span>
+                    </button>
+
+                    <button id="btnSkill" class="order-3 game-btn-skill px-3 sm:px-7 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs sm:text-xl flex items-center justify-center gap-1 select-none cursor-pointer whitespace-nowrap" aria-label="캐릭터 스킬" title="스킬 사용 (↓ 또는 Shift)">
+                        <span id="skillBtnIcon">🤧</span> <span id="skillBtnText">엣츄!</span>
                     </button>
                 </div>
             </div>
+
         </div>
-
-        <!-- 하단 조작 버튼 영역 (캔버스 외부 배치, 모바일 & 마우스 클릭 완벽 대응) -->
-        <div class="w-full shrink-0 flex items-center justify-center gap-1.5 sm:gap-5 pt-0.5 pb-1 sm:pt-1 sm:pb-2">
-            <button id="btnLeft" class="game-btn-blue flex-1 max-w-[130px] py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-lg sm:text-2xl flex items-center justify-center gap-1 select-none whitespace-nowrap" aria-label="왼쪽 이동">
-                <span>◀</span> <span class="text-xs sm:text-lg">왼쪽</span>
-            </button>
-
-            <button id="btnJump" class="game-btn px-3 sm:px-7 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs sm:text-xl flex items-center justify-center gap-1 select-none whitespace-nowrap" aria-label="점프">
-                <span>⏫</span> <span>점프</span>
-            </button>
-
-            <button id="btnSkill" class="game-btn-skill px-3 sm:px-7 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs sm:text-xl flex items-center justify-center gap-1 select-none cursor-pointer whitespace-nowrap" aria-label="캐릭터 스킬" title="스킬 사용 (↓ 또는 Shift)">
-                <span id="skillBtnIcon">🤧</span> <span id="skillBtnText">엣츄!</span>
-            </button>
-
-            <button id="btnRight" class="game-btn-blue flex-1 max-w-[130px] py-2.5 sm:py-4 rounded-xl sm:rounded-2xl text-lg sm:text-2xl flex items-center justify-center gap-1 select-none whitespace-nowrap" aria-label="오른쪽 이동">
-                <span class="text-xs sm:text-lg">오른쪽</span> <span>▶</span>
-            </button>
-        </div>
-
     </div>
 
     <script>
@@ -270,7 +596,7 @@
          * 바나나 바운스 (Banana Bounce) 메인 스크립트
          * - 2D 중력 물리 엔진 (중력 가속도, 벽 탄성 충돌, 캐릭터 충돌 각도별 벡터 반사)
          * - Web Audio API 기반 자체 효과음 합성 (외부 오디오 URL 불필요)
-         * - 반응형 캔버스 스케일링 및 키보드/터치 통합 제어
+         * - 모바일 가로모드 유도 (세로 회전 안내 + 원터치 90도 회전 + 4:3 양손 게임패드 UI)
          */
 
         // ==========================================
@@ -283,6 +609,13 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const container = document.getElementById('canvasContainer');
+        const appStage = document.getElementById('appStage');
+        const rotateOverlay = document.getElementById('rotateOverlay');
+        const pauseNoticeBadge = document.getElementById('pauseNoticeBadge');
+        const btnForceRotate = document.getElementById('btnForceRotate');
+        const btnFullscreenRotate = document.getElementById('btnFullscreenRotate');
+        const fullscreenToggleBtn = document.getElementById('fullscreenToggleBtn');
+        const unrotateBtn = document.getElementById('unrotateBtn');
 
         // UI 요소 참조
         const timeDisplay = document.getElementById('timeDisplay');
@@ -295,6 +628,11 @@
         const finalBestTime = document.getElementById('finalBestTime');
         const newRecordBadge = document.getElementById('newRecordBadge');
         const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIconSpan = document.getElementById('soundIconSpan');
+
+        // 모바일 가로모드 & 강제 90도 회전 상태 변수
+        let forcedLandscape = false;      // 세로잠금 유저용 90도 강제 가로 회전 활성화 여부
+        let isOrientationPaused = false;  // 모바일 세로 상태에서 물리 일시정지 여부
 
         // 사운드 설정 및 Web Audio 컨텍스트
         let soundEnabled = true;
@@ -453,7 +791,11 @@
 
         soundToggleBtn.addEventListener('click', () => {
             soundEnabled = !soundEnabled;
-            soundToggleBtn.textContent = soundEnabled ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+            soundIconSpan.textContent = soundEnabled ? '🔊' : '🔇';
+            const labelEl = soundToggleBtn.querySelector('.sound-label-text');
+            if (labelEl) {
+                labelEl.textContent = soundEnabled ? ' 소리 켜짐' : ' 소리 꺼짐';
+            }
         });
 
         // ==========================================
@@ -470,7 +812,7 @@
         let bannerAlertTimer = 0;
 
         // 대시 및 더블탭 감지용 상태 변수
-        const DASH_DOUBLE_TAP_MS = 170; // 두 번 연속 입력 허용 간격 (기존 280ms -> 170ms로 단축)
+        const DASH_DOUBLE_TAP_MS = 170; // 두 번 연속 입력 허용 간격
         const DASH_MAX_HOLD_MS = 100;   // 첫 입력을 100ms 초과해 누르면 일반 이동으로 간주해 대시 취소
         let dashTimer = 0;
         let dashCooldown = 0;
@@ -495,7 +837,7 @@
             up: false
         };
 
-        // 플레이어 캐릭터 설정 (도안 기반 둥근 보라색 닌자 전사 캐릭터)
+        // 플레이어 캐릭터 설정
         const player = {
             x: LOGICAL_WIDTH / 2,
             y: GROUND_Y,
@@ -633,7 +975,7 @@
 
         // 캐릭터별 스킬 발동 함수
         function activateSkill() {
-            if (gameState !== 'PLAYING') return;
+            if (gameState !== 'PLAYING' || isOrientationPaused) return;
             const skill = CHARACTER_SKILLS[selectedCharacter];
             if (!skill || !skill.implemented) return;
             if (skillStacks <= 0) return;
@@ -688,7 +1030,7 @@
                     vx: dir * 940,
                     dir: dir,
                     halfW: 30,
-                    halfH: 50, // 세로 폭 100px로 지면 직전 바나나까지 여유 있게 커버
+                    halfH: 50,
                     hitBananas: new Set(),
                     trail: [],
                     age: 0
@@ -704,7 +1046,7 @@
 
         // 즉시 점프 및 방향 대시 실행 함수
         function triggerJump() {
-            if (gameState !== 'PLAYING') return;
+            if (gameState !== 'PLAYING' || isOrientationPaused) return;
             if (player.isGrounded) {
                 player.vy = player.jumpForce;
                 player.isGrounded = false;
@@ -713,7 +1055,7 @@
         }
 
         function triggerDash(dir) {
-            if (gameState !== 'PLAYING' || dashCooldown > 0) return;
+            if (gameState !== 'PLAYING' || isOrientationPaused || dashCooldown > 0) return;
             dashDir = dir;
             dashTimer = 0.16;
             dashCooldown = 0.42;
@@ -947,23 +1289,185 @@
         }
 
         // ==========================================
-        // 3. 반응형 캔버스 리사이즈 처리
+        // 3. 모바일 가로모드 감지, 90도 회전 & 4:3 정비율 캔버스 스케일링
         // ==========================================
+        function clearHeldInputs() {
+            keys.left = false;
+            keys.right = false;
+            keys.up = false;
+            document.getElementById('btnLeft').classList.remove('active-press');
+            document.getElementById('btnRight').classList.remove('active-press');
+            document.getElementById('btnJump').classList.remove('active-press');
+            btnSkill.classList.remove('active-press');
+        }
+
         function resizeCanvas() {
-            const rect = container.getBoundingClientRect();
+            // clientWidth/clientHeight는 CSS 90도 회전(transform)과 무관하게 정확한 4:3 레이아웃 크기를 반환
+            const cssW = container.clientWidth;
+            const cssH = container.clientHeight;
+            if (cssW <= 0 || cssH <= 0) return;
             const dpr = window.devicePixelRatio || 1;
-            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            canvas.width = Math.max(1, Math.floor(cssW * dpr));
+            canvas.height = Math.max(1, Math.floor(cssH * dpr));
             renderGame();
         }
 
-        window.addEventListener('resize', resizeCanvas);
+        function updateLayoutAndOrientation() {
+            const vpW = Math.round(window.visualViewport ? window.visualViewport.width : window.innerWidth);
+            const vpH = Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
+
+            const hasCoarsePointer = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+            const minSide = Math.min(vpW, vpH);
+            const maxSide = Math.max(vpW, vpH);
+
+            // 스마트폰 및 소형 태블릿 감지 (일반 데스크톱/터치 노트북 대화면은 기존 PC 레이아웃 유지)
+            const isMobileViewport = minSide <= 560 || (hasCoarsePointer && maxSide <= 1024 && minSide <= 820);
+            const isPhysicalPortrait = vpH > vpW;
+
+            // 기기를 실제로 가로로 돌렸다면 강제 90도 회전 모드를 자연스럽게 해제 (이중 회전 방지)
+            if (!isPhysicalPortrait && forcedLandscape) {
+                forcedLandscape = false;
+            }
+
+            // 1) 모바일 세로 상태이고 강제 회전도 켜지 않은 경우 -> 회전 안내 오버레이 + 자동 일시정지
+            const shouldShowRotatePrompt = isMobileViewport && isPhysicalPortrait && !forcedLandscape;
+            if (shouldShowRotatePrompt) {
+                rotateOverlay.classList.remove('hidden');
+                pauseNoticeBadge.classList.toggle('hidden', gameState !== 'PLAYING');
+                if (!isOrientationPaused) {
+                    isOrientationPaused = true;
+                    clearHeldInputs();
+                }
+            } else {
+                rotateOverlay.classList.add('hidden');
+                isOrientationPaused = false;
+            }
+
+            // 2) 강제 90도 회전(세로 잠금 유저용) 스타일 적용/해제
+            const isForcedActive = isMobileViewport && isPhysicalPortrait && forcedLandscape;
+            unrotateBtn.classList.toggle('hidden', !isForcedActive);
+
+            if (isForcedActive) {
+                appStage.style.position = 'fixed';
+                appStage.style.left = '50%';
+                appStage.style.top = '50%';
+                appStage.style.width = `${vpH}px`;
+                appStage.style.height = `${vpW}px`;
+                appStage.style.transform = 'translate(-50%, -50%) rotate(90deg)';
+            } else {
+                appStage.style.position = '';
+                appStage.style.left = '';
+                appStage.style.top = '';
+                appStage.style.width = '';
+                appStage.style.height = '';
+                appStage.style.transform = '';
+            }
+
+            // 3) 모바일 가로(실제 가로 또는 강제 90도 가로)일 때 양손 게임패드 모드 + 중앙 4:3 정비율 계산
+            const useMobileGamepad = isMobileViewport && (!isPhysicalPortrait || forcedLandscape);
+            document.body.classList.toggle('mobile-gamepad-mode', useMobileGamepad);
+
+            if (useMobileGamepad) {
+                const stageW = isForcedActive ? vpH : vpW;
+                const stageH = isForcedActive ? vpW : vpH;
+
+                // 양옆 엄지 패드 최소 폭 확보 후 중앙 캔버스를 정확한 4:3 비율로 최대화
+                const minSidePad = Math.max(96, Math.min(156, Math.floor(stageW * 0.175)));
+                const availW = Math.max(220, stageW - minSidePad * 2 - 28);
+                const availH = Math.max(165, stageH - 14);
+
+                let cw = availW;
+                let ch = Math.round((cw * 3) / 4);
+                if (ch > availH) {
+                    ch = availH;
+                    cw = Math.round((ch * 4) / 3);
+                }
+
+                container.style.width = `${cw}px`;
+                container.style.height = `${ch}px`;
+            } else {
+                container.style.width = '';
+                container.style.height = '';
+            }
+
+            resizeCanvas();
+        }
+
+        // 강제 90도 가로 회전 버튼 (세로 회전 잠금 유저용 원터치 전환)
+        btnForceRotate.addEventListener('click', () => {
+            initAudio();
+            playSound('jump');
+            forcedLandscape = true;
+            updateLayoutAndOrientation();
+        });
+
+        // 강제 90도 회전 해제 버튼 (다시 세로 안내 화면으로 복귀)
+        unrotateBtn.addEventListener('click', () => {
+            initAudio();
+            forcedLandscape = false;
+            updateLayoutAndOrientation();
+        });
+
+        // 전체화면 + 가로 방향 잠금 요청 헬퍼
+        async function requestLandscapeFullscreen(fallbackToForceRotate = true) {
+            initAudio();
+            try {
+                const docEl = document.documentElement;
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    if (docEl.requestFullscreen) {
+                        await docEl.requestFullscreen();
+                    } else if (docEl.webkitRequestFullscreen) {
+                        docEl.webkitRequestFullscreen();
+                    }
+                }
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape').catch(() => {});
+                }
+            } catch (e) {
+                // 전체화면 미지원 브라우저(iOS Safari 등) 무시 후 폴백 진행
+            }
+
+            setTimeout(() => {
+                const vpW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+                const vpH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                if (fallbackToForceRotate && vpH > vpW) {
+                    forcedLandscape = true;
+                }
+                updateLayoutAndOrientation();
+            }, 220);
+        }
+
+        btnFullscreenRotate.addEventListener('click', () => {
+            playSound('jump');
+            requestLandscapeFullscreen(true);
+        });
+
+        fullscreenToggleBtn.addEventListener('click', async () => {
+            initAudio();
+            try {
+                if (document.fullscreenElement || document.webkitFullscreenElement) {
+                    if (document.exitFullscreen) await document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                } else {
+                    await requestLandscapeFullscreen(false);
+                }
+            } catch (e) {}
+            setTimeout(updateLayoutAndOrientation, 150);
+        });
+
+        window.addEventListener('resize', updateLayoutAndOrientation);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(updateLayoutAndOrientation, 120);
+        });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', updateLayoutAndOrientation);
+        }
 
         // ==========================================
         // 4. 입력 이벤트 리스너 (키보드 & 터치 버튼)
         // ==========================================
         function handleDashTapPress(dir) {
-            if (gameState !== 'PLAYING') return;
+            if (gameState !== 'PLAYING' || isOrientationPaused) return;
             const now = performance.now();
             if (dir < 0) {
                 lastTapRightTime = 0; // 반대 방향 입력 시 이전 탭 기록 초기화
@@ -1000,6 +1504,8 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            if (isOrientationPaused) return;
+
             // 시작 화면 및 게임 오버 화면에서 스페이스바로 버튼 실행
             if (e.code === 'Space' && gameState !== 'PLAYING') {
                 e.preventDefault();
@@ -1070,6 +1576,7 @@
             const btn = document.getElementById(btnId);
             const press = (e) => {
                 e.preventDefault();
+                if (isOrientationPaused) return;
                 initAudio();
                 if (!keys[keyName] && (keyName === 'left' || keyName === 'right')) {
                     handleDashTapPress(keyName === 'left' ? -1 : 1);
@@ -1100,7 +1607,7 @@
 
         // 모바일 화면(캔버스) 탭 -> 점프, 더블탭 -> 스킬 발동
         canvas.addEventListener('touchstart', (e) => {
-            if (gameState !== 'PLAYING') return;
+            if (gameState !== 'PLAYING' || isOrientationPaused) return;
             e.preventDefault();
             initAudio();
             const now = performance.now();
@@ -1116,13 +1623,14 @@
         // 스킬 버튼 클릭 & 터치 바인딩
         const triggerSkillBtn = (e) => {
             e.preventDefault();
+            if (isOrientationPaused) return;
             initAudio();
             activateSkill();
         };
         btnSkill.addEventListener('mousedown', triggerSkillBtn);
         btnSkill.addEventListener('touchstart', triggerSkillBtn, { passive: false });
 
-        // 캐릭터 선택 버튼 이벤트 바인딩 (시작 화면 & 게임오버 화면 동기화)
+        // 캐릭터 선택 버튼 이벤트 바인딩
         const charSelectButtons = document.querySelectorAll('.char-select-btn');
         function setCharacter(charType) {
             selectedCharacter = charType;
@@ -1148,7 +1656,7 @@
             });
         });
 
-        // 시작 및 재시작 버튼 이벤트 (다시 도전하기 클릭 시 초기 캐릭터 선택 화면으로 이동)
+        // 시작 및 재시작 버튼 이벤트
         document.getElementById('startBtn').addEventListener('click', () => {
             initAudio();
             if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -1176,6 +1684,9 @@
         // 5. 물리 업데이트 로직 (중력 & 방향별 바운스)
         // ==========================================
         function updatePhysics(dt) {
+            // 모바일 세로 회전 안내 오버레이가 떠 있는 동안에는 안전하게 전체 물리 일시정지
+            if (isOrientationPaused) return;
+
             // 배경 구름 이동
             for (const c of clouds) {
                 c.x += c.speed * dt;
@@ -1364,7 +1875,6 @@
             }
 
             // 2) 바나나 중력 및 충돌 물리 업데이트
-            // 캐릭터의 충돌 중심점 (둥근 두건/몸체 중심)
             const headCenterX = player.x;
             const headCenterY = player.y - 48;
 
@@ -1399,7 +1909,7 @@
                     playSound('wall');
                 }
 
-                // 천장 너무 높이 올라갈 경우 살짝 감속 유도 (하늘 밖으로 잠시 나갔다 내려오는 건 허용하되 과도한 이탈 방지)
+                // 천장 너무 높이 올라갈 경우 살짝 감속 유도
                 if (b.y < -160 && b.vy < 0) {
                     b.vy *= 0.92;
                 }
@@ -1409,41 +1919,32 @@
                 const dy = b.y - headCenterY;
                 const dist = Math.hypot(dx, dy);
 
-                // 몸통 하단 측면 충돌도 커버하기 위한 추가 체크
                 const bodyHit =
                     Math.abs(b.x - player.x) < (player.width * 0.55 + b.radius * 0.7) &&
                     b.y + b.radius > player.y - player.height &&
                     b.y - b.radius < player.y - 10;
 
                 if (b.hitCooldown <= 0 && (dist < combinedRadius || bodyHit)) {
-                    // 충돌 위치 비율 계산 (-1.0: 왼쪽 끝 ~ 0.0: 정중앙 ~ +1.0: 오른쪽 끝)
                     const maxOffset = player.radius + b.radius;
                     let hitRatio = (b.x - player.x) / maxOffset;
                     hitRatio = Math.max(-1.1, Math.min(1.1, hitRatio));
 
-                    // 터치 방향(충돌 지점)에 따라 하늘로 올라가는 각도 결정!
-                    // 왼쪽에 맞으면 왼쪽 하늘로, 오른쪽에 맞으면 오른쪽 하늘로, 중앙에 맞으면 수직 하늘로 상승
-                    const maxBounceAngle = Math.PI * 0.36; // 최대 약 65도 각도
+                    const maxBounceAngle = Math.PI * 0.36;
                     const bounceAngle = hitRatio * maxBounceAngle;
 
-                    // 기본 상승 파워 + 플레이어 점프 중일 때 보너스 파워
                     const baseBounceSpeed = 690 + Math.random() * 45;
                     const jumpBonus = !player.isGrounded && player.vy < 0 ? 95 : 0;
                     const totalSpeed = baseBounceSpeed + jumpBonus;
 
-                    // 새로운 속도 벡터 적용 (충돌 각도 + 캐릭터 이동 속도 일부 전달)
                     b.vx = Math.sin(bounceAngle) * totalSpeed + player.vx * 0.32;
                     b.vy = -Math.abs(Math.cos(bounceAngle) * totalSpeed);
 
-                    // 최소 수직 상승 속도 보장 (너무 낮게 깔려 바로 바닥에 닿는 현상 방지)
                     if (b.vy > -480) {
                         b.vy = -480;
                     }
 
-                    // 회전 속도도 부딪힌 방향에 맞춰 역동적으로 변경
                     b.va = hitRatio * 11 + (player.vx * 0.012);
 
-                    // 겹침 해소 (캐릭터 머리 위쪽으로 살짝 밀어냄)
                     if (dist > 0.01) {
                         const nx = dx / dist;
                         const ny = dy / dist;
@@ -1485,7 +1986,6 @@
                     playSound('bounce');
                     createBounceParticles(b.x, b.y + 10, '#fde047', 15);
 
-                    // 방향 피드백 텍스트 표시
                     let dirLabel = '⬆️ 정중앙!';
                     if (hitRatio < -0.32) dirLabel = '↖️ 왼쪽 스핀!';
                     else if (hitRatio > 0.32) dirLabel = '↗️ 오른쪽 스핀!';
@@ -1780,7 +2280,7 @@
             c.stroke();
             c.restore();
 
-            // 6) 눈동자 & 표정 (일반 눈 / 깜빡임 / 바운스 눈웃음)
+            // 6) 눈동자 & 표정
             c.save();
             const drawNinjaEye = (ex, ey) => {
                 c.save();
@@ -1816,7 +2316,7 @@
             drawNinjaEye(24, -37);
             c.restore();
 
-            // 7) 입과 하체를 감싸는 앞쪽 보라색 닌자 스카프/망토 (누락되었던 핵심 디테일 복원)
+            // 7) 앞쪽 보라색 닌자 스카프/망토
             c.save();
             const frontScarfGrad = c.createLinearGradient(-34, -32, 34, -8);
             frontScarfGrad.addColorStop(0, '#581c87');
@@ -1836,7 +2336,6 @@
             c.fill();
             c.stroke();
 
-            // 스카프 주름 하이라이트 라인
             c.strokeStyle = '#c084fc';
             c.lineWidth = 2.4;
             c.beginPath();
@@ -1884,7 +2383,6 @@
             c.lineCap = 'round';
             const inkColor = '#111111';
 
-            // 귀·몸통·팔·발이 깔끔하게 하나로 이어지는 2-Pass 일체형 외곽선
             const drawSilhouetteParts = (isStrokePass) => {
                 if (isStrokePass) {
                     c.strokeStyle = inkColor;
@@ -1898,7 +2396,6 @@
                     else c.fill();
                 };
 
-                // 둥글고 쫑긋한 양쪽 귀 (원본처럼 머리 위 좌우로 확실히 보이게 배치)
                 c.beginPath();
                 c.arc(-20, -78, 8.2, 0, Math.PI * 2);
                 paint();
@@ -1907,7 +2404,6 @@
                 c.arc(20, -78, 8.2, 0, Math.PI * 2);
                 paint();
 
-                // 앙증맞은 양발
                 c.save();
                 c.translate(-8 + stride * 0.5, -5.5 - liftFront);
                 c.beginPath();
@@ -1922,7 +2418,6 @@
                 paint();
                 c.restore();
 
-                // 양옆 작은 팔
                 c.save();
                 c.translate(-34.5, -28 - armWave * 0.4);
                 c.rotate(-0.28);
@@ -1939,7 +2434,6 @@
                 paint();
                 c.restore();
 
-                // 통통하고 동글동글한 치이카와 몸통 (원본의 폭신한 원형 비율)
                 c.beginPath();
                 c.moveTo(0, -78);
                 c.bezierCurveTo(25, -78, 37.5, -63, 37.5, -45);
@@ -1955,7 +2449,7 @@
             drawSilhouetteParts(true);
             drawSilhouetteParts(false);
 
-            // 굵고 귀여운 일자 눈썹
+            // 눈썹
             c.strokeStyle = inkColor;
             c.lineWidth = 3.4;
             c.beginPath();
@@ -1965,7 +2459,7 @@
             c.quadraticCurveTo(13, -62.8, 16.5, -61.5);
             c.stroke();
 
-            // 분홍 볼터치 + 굵은 빗금 3줄 (///)
+            // 분홍 볼터치 + 빗금 3줄
             const drawCheek = (cx, cy) => {
                 c.save();
                 c.translate(cx, cy);
@@ -1987,7 +2481,7 @@
             drawCheek(-22.5, -41.5);
             drawCheek(22.5, -41.5);
 
-            // 초롱초롱한 치이카와 눈동자
+            // 눈동자
             const drawEye = (ex, ey, isLeft) => {
                 c.save();
                 c.translate(ex, ey);
@@ -2018,13 +2512,11 @@
                     c.arc(0, 0, 6.5, 0, Math.PI * 2);
                     c.fill();
 
-                    // 상단 큰 흰색 반짝임
                     c.fillStyle = '#ffffff';
                     c.beginPath();
                     c.ellipse(-0.5, -2.1, 2.6, 2.0, 0, 0, Math.PI * 2);
                     c.fill();
 
-                    // 하단 초승달 하이라이트
                     c.strokeStyle = '#ffffff';
                     c.lineWidth = 1.9;
                     c.beginPath();
@@ -2036,7 +2528,7 @@
             drawEye(-12.5, -50, true);
             drawEye(12.5, -50, false);
 
-            // ω 입과 아래 짧은 턱선
+            // ω 입과 턱선
             c.strokeStyle = inkColor;
             c.lineWidth = 3.1;
             c.beginPath();
@@ -2049,9 +2541,8 @@
             c.lineTo(2.3, -36.2);
             c.stroke();
 
-            // 분홍 곰돌이 크로스백 (끈 + 곰돌이 가방)
+            // 분홍 곰돌이 크로스백
             c.save();
-            // 대각선 가방 끈
             c.fillStyle = '#e5e7eb';
             c.strokeStyle = inkColor;
             c.lineWidth = 2.8;
@@ -2064,7 +2555,6 @@
             c.fill();
             c.stroke();
 
-            // 분홍 곰돌이 가방 본체 (2-Pass 일체형 외곽선)
             c.translate(22, -14.5 + bagBounce);
             c.rotate(-0.08 + bagBounce * 0.03);
 
@@ -2093,7 +2583,6 @@
             drawBearBag(true);
             drawBearBag(false);
 
-            // 곰돌이 흰 주둥이 & 입
             c.fillStyle = '#ffffff';
             c.beginPath();
             c.ellipse(0, 1.3, 4.8, 3.4, 0, 0, Math.PI * 2);
@@ -2117,7 +2606,7 @@
             ctx.save();
             ctx.translate(player.x, player.y);
 
-            // 1. 바닥 그림자 (점프 높이에 따라 크기 변화)
+            // 1. 바닥 그림자
             const heightFromGround = Math.max(0, GROUND_Y - player.y);
             const shadowScale = Math.max(0.42, 1 - heightFromGround / 230);
             ctx.save();
@@ -2132,7 +2621,6 @@
             ctx.fill();
             ctx.restore();
 
-            // 숨쉬기 바운스 + 달리기 바운스 + 바나나 타격 스쿼시 & 스트레치
             const idleBob = player.isGrounded && Math.abs(player.vx) < 20
                 ? Math.sin(player.clothPhase * 0.9) * 2.2
                 : 0;
@@ -2170,12 +2658,12 @@
         const previewMetaKnightCanvas = document.getElementById('previewMetaKnight');
         const previewShisaCanvas = document.getElementById('previewShisa');
 
-        // 캐릭터 3: 메타나이트 신규 3D 날개 모델(2b929d1ff80467f2194dda005cd771cd.jpg) 기반 HD 렌더링 (검기 스킬 시에만 앞손 발도)
+        // 캐릭터 3: 메타나이트 신규 3D 날개 모델 기반 HD 렌더링 (검기 스킬 시에만 앞손 발도)
         function drawMetaKnightModel(c, state) {
             const speedRatio = Math.min(1, Math.abs(state.vx) / state.maxSpeed);
             const isAirborne = state.isGrounded === false;
             const skillAnimVal = state.skillAnim || 0;
-            const isDrawingSword = skillAnimVal > 0.05; // 오직 검기 스킬 연출 시에만 검 발도!
+            const isDrawingSword = skillAnimVal > 0.05;
             const wingFlap =
                 Math.sin(state.clothPhase * 1.15) * (0.06 + speedRatio * 0.09) +
                 (isAirborne ? -0.14 : 0) -
@@ -2188,14 +2676,13 @@
             c.lineJoin = 'round';
             c.lineCap = 'round';
 
-            // 1) 양쪽 박쥐 날개 (뿔 발톱 + 보라·분홍 날개막 + 날개뼈)
+            // 1) 양쪽 박쥐 날개
             const drawBatWing = (attachX, attachY, sideScale, rotOffset) => {
                 c.save();
                 c.translate(attachX, attachY);
                 c.scale(sideScale, 1);
                 c.rotate(rotOffset);
 
-                // 날개막 (보라 ~ 분홍빛이 감도는 안쪽 그라데이션)
                 const memGrad = c.createLinearGradient(-12, -28, -46, 18);
                 memGrad.addColorStop(0, '#d896ba');
                 memGrad.addColorStop(0.42, '#8b5cf6');
@@ -2207,7 +2694,6 @@
                 c.moveTo(0, -3);
                 c.quadraticCurveTo(-8, -18, -20, -28);
                 c.quadraticCurveTo(-36, -15, -50, 3);
-                // 박쥐 날개 특유의 물결(스캘럽) 하단 막
                 c.quadraticCurveTo(-41, 4, -35, 14);
                 c.quadraticCurveTo(-27, 7, -19, 16);
                 c.quadraticCurveTo(-10, 9, -2, 17);
@@ -2215,7 +2701,6 @@
                 c.fill();
                 c.stroke();
 
-                // 날개 내부 골격(살) 2줄
                 c.strokeStyle = '#2e1065';
                 c.lineWidth = 2.4;
                 c.beginPath();
@@ -2225,7 +2710,6 @@
                 c.quadraticCurveTo(-19, -4, -19, 16);
                 c.stroke();
 
-                // 상단 두꺼운 보라·네이비 날개 골격 테두리
                 c.strokeStyle = '#4c1d95';
                 c.lineWidth = 4.2;
                 c.beginPath();
@@ -2242,7 +2726,6 @@
                 c.quadraticCurveTo(-36, -16, -50, 3);
                 c.stroke();
 
-                // 날개 꼭짓점 보라 고리 & 뾰족한 상아색 뿔 발톱
                 c.fillStyle = '#e7e5e4';
                 c.strokeStyle = '#141020';
                 c.lineWidth = 2.4;
@@ -2265,11 +2748,10 @@
                 c.restore();
             };
 
-            // 앞쪽(멀리 있는) 날개 & 뒤쪽(가까운) 날개 전개
             drawBatWing(13, -55, -0.82, wingFlap * 0.9);
             drawBatWing(-13, -56, 1, -wingFlap);
 
-            // 2) 앞코가 뾰족한 메탈릭 퍼플 철제 부츠 (사바톤)
+            // 2) 메탈릭 퍼플 철제 부츠
             const drawArmoredBoot = (bx, by, rot, scaleX) => {
                 c.save();
                 c.translate(bx, by);
@@ -2295,7 +2777,6 @@
                 c.fill();
                 c.stroke();
 
-                // 부츠 상단 금속 광택 & 마디 라인
                 c.strokeStyle = '#f5d0fe';
                 c.lineWidth = 2;
                 c.beginPath();
@@ -2318,7 +2799,7 @@
             drawArmoredBoot(14 - stride * 0.55, -1 - liftBack, -stride * 0.018, 0.95);
             drawArmoredBoot(-9 + stride * 0.65, -0.5 - liftFront, stride * 0.02, 1.04);
 
-            // 3) 깊이감 있는 다크 네이비 블루 구체 본체
+            // 3) 다크 네이비 블루 구체 본체
             const bodyGrad = c.createRadialGradient(-7, -54, 5, 0, -43, 33);
             bodyGrad.addColorStop(0, '#3b4f8c');
             bodyGrad.addColorStop(0.55, '#1e2b58');
@@ -2331,7 +2812,7 @@
             c.fill();
             c.stroke();
 
-            // 4) 반대쪽(+x, 진행 방향 앞쪽) 어깨 견갑 테두리 & 평상시 앞손 건틀릿
+            // 4) 앞쪽 어깨 견갑 테두리 & 평상시 앞손 건틀릿
             c.save();
             c.fillStyle = '#4c1d95';
             c.strokeStyle = '#f59e0b';
@@ -2347,7 +2828,6 @@
             c.lineWidth = 1.8;
             c.stroke();
 
-            // 평상시(검을 뽑지 않았을 때)에만 앞손 건틀릿을 본체 옆에 표시
             if (!isDrawingSword) {
                 const farHandY = -29 - Math.sin(state.bounceAnim * Math.PI) * 4;
                 c.fillStyle = '#e2e8f0';
@@ -2365,19 +2845,18 @@
             }
             c.restore();
 
-            // 5) 3D 입체 은빛 메탈릭 가면 (상단 4갈래 뾰족 볏 + 중앙 세로 능선)
+            // 5) 3D 입체 은빛 메탈릭 가면
             c.save();
             const buildMaskPath = () => {
                 c.beginPath();
-                // 왼쪽 뺨 -> 상단 4갈래 뾰족 크레스트(볏) -> 오른쪽 뺨 -> 뾰족한 턱 끝
                 c.moveTo(-17, -56);
-                c.lineTo(-13, -70); // 1번 볏 끝
+                c.lineTo(-13, -70);
                 c.lineTo(-7, -64);
-                c.lineTo(-1, -75);  // 2번 볏 끝
-                c.lineTo(8, -67);   // 중앙 홈
-                c.lineTo(15, -75);  // 3번 볏 끝
+                c.lineTo(-1, -75);
+                c.lineTo(8, -67);
+                c.lineTo(15, -75);
                 c.lineTo(20, -64);
-                c.lineTo(26, -69);  // 4번 볏 끝
+                c.lineTo(26, -69);
                 c.lineTo(28, -55);
                 c.bezierCurveTo(32, -41, 29, -24, 21, -18);
                 c.quadraticCurveTo(14, -13, 8.5, -12.5);
@@ -2386,7 +2865,6 @@
                 c.closePath();
             };
 
-            // 가면 기본 밝은 실버 베이스
             const maskLeftGrad = c.createLinearGradient(-18, -74, 24, -14);
             maskLeftGrad.addColorStop(0, '#ffffff');
             maskLeftGrad.addColorStop(0.45, '#e2e8f0');
@@ -2396,7 +2874,6 @@
             c.fillStyle = maskLeftGrad;
             c.fill();
 
-            // 중앙 능선 기준 오른쪽 면에 입체 음영 추가 (3D 금속 질감)
             c.save();
             buildMaskPath();
             c.clip();
@@ -2406,7 +2883,6 @@
             c.fillStyle = rightShade;
             c.fillRect(8.5, -78, 26, 70);
 
-            // 하단 턱 플레이트 베벨 하이라이트 & 음영
             c.strokeStyle = 'rgba(71, 85, 105, 0.45)';
             c.lineWidth = 2;
             c.beginPath();
@@ -2415,13 +2891,11 @@
             c.stroke();
             c.restore();
 
-            // 가면 외곽선 마감
             buildMaskPath();
             c.strokeStyle = '#141020';
             c.lineWidth = 3;
             c.stroke();
 
-            // 상단 4갈래 볏의 입체 홈 라인 & 중앙 세로 능선
             c.strokeStyle = '#64748b';
             c.lineWidth = 2.1;
             c.beginPath();
@@ -2431,7 +2905,6 @@
             c.lineTo(8.5, -53);
             c.moveTo(20, -64);
             c.lineTo(18, -55);
-            // 코~턱 중앙 수직 능선
             c.moveTo(8.5, -34);
             c.lineTo(8.5, -13);
             c.stroke();
@@ -2443,7 +2916,6 @@
             c.lineTo(6.8, -14.5);
             c.stroke();
 
-            // 가면 내부 어두운 바이저 슬릿
             c.fillStyle = '#14181d';
             c.strokeStyle = '#0f172a';
             c.lineWidth = 2.2;
@@ -2456,7 +2928,6 @@
             c.fill();
             c.stroke();
 
-            // 바이저 속 사각형 노란 안광
             c.save();
             if (isDrawingSword || state.bounceAnim > 0.15) {
                 c.shadowColor = '#fef08a';
@@ -2467,11 +2938,9 @@
                 c.fillRect(-3.5, -43.5, 7.5, 2.4);
                 c.fillRect(13.5, -43.5, 7.5, 2.4);
             } else {
-                // 왼쪽 사각 노란 눈
                 c.beginPath();
                 c.roundRect(-3.5, -46.2, 7.2, 7.6, 1.5);
                 c.fill();
-                // 오른쪽 사각 노란 눈
                 c.beginPath();
                 c.roundRect(13.5, -46.2, 7.2, 7.6, 1.5);
                 c.fill();
@@ -2479,7 +2948,7 @@
             c.restore();
             c.restore();
 
-            // 6) 몸쪽(-x) 회색 손등 장갑(건틀릿) 주먹 (항상 깔끔하게 몸 옆을 지킴)
+            // 6) 몸쪽 회색 건틀릿 주먹
             c.save();
             const nearHandX = -20;
             const nearHandY = -27 + Math.sin(state.legPhase) * 1.8;
@@ -2495,7 +2964,6 @@
             c.fill();
             c.stroke();
 
-            // 손등 어두운 차콜 그레이 보호 패드
             c.fillStyle = '#334155';
             c.strokeStyle = '#1e293b';
             c.lineWidth = 1.8;
@@ -2505,7 +2973,7 @@
             c.stroke();
             c.restore();
 
-            // 7) 몸쪽(-x) 어깨 갑옷 (보라·오렌지골드 테두리 + 고유 흰색 'M' 문양)
+            // 7) 몸쪽 어깨 갑옷 ('M' 문양)
             c.save();
             c.translate(-21, -46);
 
@@ -2514,7 +2982,6 @@
             pauldronGrad.addColorStop(0.55, '#4c1d95');
             pauldronGrad.addColorStop(1, '#2e1065');
 
-            // 바깥쪽 날렵하게 솟은 견갑 실루엣
             c.fillStyle = pauldronGrad;
             c.strokeStyle = '#141020';
             c.lineWidth = 3;
@@ -2528,7 +2995,6 @@
             c.fill();
             c.stroke();
 
-            // 견갑 오렌지·골드 테두리 라인
             c.strokeStyle = '#f59e0b';
             c.lineWidth = 2.8;
             c.beginPath();
@@ -2537,7 +3003,6 @@
             c.quadraticCurveTo(-15.5, -1, -15.5, -13);
             c.stroke();
 
-            // 메타나이트 고유 흰색 'M' 엠블럼
             c.strokeStyle = '#f8fafc';
             c.lineWidth = 2.1;
             c.beginPath();
@@ -2551,14 +3016,13 @@
             c.stroke();
             c.restore();
 
-            // 8) 검기 스킬 발동 시에만 반대쪽 앞손(+x, 몸 바깥 전방)으로 갈락시아 보검 발도 & 참격 연출!
+            // 8) 검기 스킬 발동 시에만 앞손 갈락시아 보검 발도 & 참격 연출
             if (isDrawingSword) {
-                const anim = skillAnimVal; // 1.0 -> 0.0
+                const anim = skillAnimVal;
                 const slashAlpha = Math.min(1, anim * 1.35);
                 const handPivotX = 32;
                 const handPivotY = -33;
 
-                // 몸에 전혀 가려지지 않는 전방 황금·보라빛 발도 참격 아크 이펙트
                 c.save();
                 c.globalAlpha = slashAlpha * 0.88;
                 const arcGrad = c.createLinearGradient(26, -92, 86, -4);
@@ -2574,13 +3038,11 @@
                 c.fill();
                 c.restore();
 
-                // 앞손(+x)에서 전방으로 시원하게 뻗어 나오는 갈락시아 보검 스윙
                 c.save();
                 const swingAngle = -0.95 + (1 - anim) * 1.5;
                 c.translate(handPivotX, handPivotY);
                 c.rotate(swingAngle);
 
-                // 보라·금색 손잡이
                 c.fillStyle = '#6d28d9';
                 c.strokeStyle = '#141020';
                 c.lineWidth = 2.4;
@@ -2589,7 +3051,6 @@
                 c.fill();
                 c.stroke();
 
-                // 6갈래 황금 가시 검신 (몸 바깥 전방으로 큼직하게 표시)
                 const bladeGrad = c.createLinearGradient(6, -6, 58, 0);
                 bladeGrad.addColorStop(0, '#d97706');
                 bladeGrad.addColorStop(0.45, '#facc15');
@@ -2615,7 +3076,6 @@
                 c.fill();
                 c.stroke();
 
-                // 검신 중앙 하이라이트 라인
                 c.strokeStyle = '#ffffff';
                 c.lineWidth = 1.8;
                 c.beginPath();
@@ -2623,7 +3083,6 @@
                 c.lineTo(52, 0);
                 c.stroke();
 
-                // 가드 중앙 붉은 루비 보석
                 c.fillStyle = '#dc2626';
                 c.strokeStyle = '#141020';
                 c.lineWidth = 2;
@@ -2632,7 +3091,6 @@
                 c.fill();
                 c.stroke();
 
-                // 검 자루를 쥐고 앞으로 휘두르는 반대쪽 앞손 건틀릿
                 c.fillStyle = '#e2e8f0';
                 c.strokeStyle = '#141020';
                 c.lineWidth = 2.6;
@@ -2651,7 +3109,7 @@
             c.restore();
         }
 
-        // 캐릭터 4: 시사(RamenPleaseShisa.webp) 원본 이미지 기반 HD 렌더링
+        // 캐릭터 4: 시사 원본 이미지 기반 HD 렌더링
         function drawShisaModel(c, state) {
             const speedRatio = Math.min(1, Math.abs(state.vx) / state.maxSpeed);
             const stride = Math.sin(state.legPhase) * 6.5;
@@ -2667,7 +3125,6 @@
             const creamColor = '#fef6d8';
             const furOrange = '#f39c6b';
 
-            // 1) 양쪽 뾰족하게 겹쳐진 사자 갈기 (몸통 뒤편)
             const drawManeSide = (dir) => {
                 c.save();
                 c.scale(dir, 1);
@@ -2700,7 +3157,6 @@
             drawManeSide(-1);
             drawManeSide(1);
 
-            // 2) 귀·몸통·팔·발 2-Pass 일체형 외곽선 (선 겹침 없이 매끄럽게 연결)
             const drawShisaBody = (isStrokePass) => {
                 if (isStrokePass) {
                     c.strokeStyle = lineBrown;
@@ -2710,7 +3166,6 @@
                 }
                 const paint = () => (isStrokePass ? c.stroke() : c.fill());
 
-                // 발
                 c.beginPath();
                 c.ellipse(-8.5 + stride * 0.5, -5.5 - liftFront, 4.8, 6.0, 0.08, 0, Math.PI * 2);
                 paint();
@@ -2719,7 +3174,6 @@
                 c.ellipse(9.5 - stride * 0.5, -5.5 - liftBack, 4.8, 6.0, -0.08, 0, Math.PI * 2);
                 paint();
 
-                // 팔
                 c.save();
                 c.translate(-29.5, -26 - armWave * 0.4);
                 c.rotate(-0.26);
@@ -2736,7 +3190,6 @@
                 paint();
                 c.restore();
 
-                // 둥근 몸통 + 사자 귀
                 c.beginPath();
                 c.moveTo(-18, -70);
                 c.quadraticCurveTo(-24, -81, -13, -78);
@@ -2755,7 +3208,6 @@
             drawShisaBody(true);
             drawShisaBody(false);
 
-            // 귀 안쪽 짧은 갈색 선
             c.strokeStyle = lineBrown;
             c.lineWidth = 2.4;
             c.beginPath();
@@ -2765,7 +3217,6 @@
             c.quadraticCurveTo(14.5, -75, 13, -72);
             c.stroke();
 
-            // 3) 도톰한 주황빛 사자 눈썹
             const drawShisaBrow = (bx, by, dir) => {
                 c.save();
                 c.translate(bx, by);
@@ -2788,7 +3239,6 @@
             drawShisaBrow(-12, -57.5, -1);
             drawShisaBrow(12, -57.5, 1);
 
-            // 4) 분홍 볼터치 + 사선 4줄 (////)
             const drawBlush = (cx, cy) => {
                 c.save();
                 c.translate(cx, cy);
@@ -2811,7 +3261,6 @@
             drawBlush(-21.5, -41.5);
             drawBlush(21.5, -41.5);
 
-            // 5) 맑고 초롱초롱한 눈
             const drawEye = (ex, ey) => {
                 c.save();
                 c.translate(ex, ey);
@@ -2851,7 +3300,6 @@
             drawEye(-11.5, -47.5);
             drawEye(11.5, -47.5);
 
-            // 6) 귀여운 ω 입 & 아래 둥근 턱선
             c.strokeStyle = lineBrown;
             c.lineWidth = 2.7;
             c.beginPath();
@@ -2899,7 +3347,7 @@
             drawCardPreview(previewShisaCanvas, drawShisaModel, 65, 92, 0.92);
         }
 
-        // HD 왕바나나 모양 드로잉 헬퍼 (자연스럽고 먹음직스러운 황금 초승달 형태)
+        // HD 왕바나나 모양 드로잉 헬퍼
         function drawBananaVector(c, isTrail = false) {
             c.save();
             c.scale(1.42, 1.42);
@@ -2919,7 +3367,6 @@
                 return;
             }
 
-            // 1) 바나나 메인 바디
             const bodyGrad = c.createLinearGradient(-10, -12, 6, 22);
             bodyGrad.addColorStop(0, '#fef08a');
             bodyGrad.addColorStop(0.45, '#facc15');
@@ -2938,7 +3385,6 @@
             c.closePath();
             c.fill();
 
-            // 2) 바나나 위쪽 밝은 능선 면
             c.fillStyle = 'rgba(254, 249, 195, 0.72)';
             c.beginPath();
             c.moveTo(-24.5, -10);
@@ -2947,7 +3393,6 @@
             c.closePath();
             c.fill();
 
-            // 3) 갈색 나무 꼭지
             c.fillStyle = '#854d0e';
             c.beginPath();
             c.moveTo(22.5, -13);
@@ -2957,7 +3402,6 @@
             c.closePath();
             c.fill();
 
-            // 4) 반대쪽 끝 작은 갈색 팁
             c.fillStyle = '#713f12';
             c.beginPath();
             c.moveTo(-27, -7);
@@ -2967,7 +3411,6 @@
             c.closePath();
             c.fill();
 
-            // 5) 바나나 결 라인 및 광택
             c.strokeStyle = 'rgba(161, 98, 7, 0.42)';
             c.lineWidth = 1.6;
             c.beginPath();
@@ -2982,7 +3425,6 @@
             c.quadraticCurveTo(0, 14, 12, 6);
             c.stroke();
 
-            // 6) 전체 외곽선 마감
             c.strokeStyle = '#451a03';
             c.lineWidth = 2.4;
             c.beginPath();
@@ -2999,9 +3441,8 @@
             c.restore();
         }
 
-        // 개별 바나나 렌더링 (바닥 그림자 + 잔상 + 본체 + 화면 상단 위치 표시기)
+        // 개별 바나나 렌더링
         function drawSingleBanana(b) {
-            // 1. 잔디 바닥 위 바나나 위치 가이드 그림자
             if (b.y < GROUND_Y) {
                 const distRatio = Math.max(0.2, 1 - Math.max(0, GROUND_Y - b.y) / 560);
                 ctx.save();
@@ -3012,7 +3453,6 @@
                 ctx.restore();
             }
 
-            // 2. 화면 천장 위로 높이 올라갔을 때 낙하 예상 위치 화살표 마커 표시
             if (b.y < -15) {
                 ctx.save();
                 const markerX = Math.max(36, Math.min(LOGICAL_WIDTH - 36, b.x));
@@ -3041,7 +3481,6 @@
                 return;
             }
 
-            // 3. 속도감 있는 반투명 잔상(Trail) 렌더링
             for (let i = 0; i < b.trail.length; i++) {
                 const t = b.trail[i];
                 const alpha = ((i + 1) / (b.trail.length + 1)) * 0.2;
@@ -3055,7 +3494,6 @@
                 ctx.restore();
             }
 
-            // 4. HD 왕바나나 본체 렌더링
             ctx.save();
             ctx.translate(b.x, b.y);
             ctx.rotate(b.angle);
@@ -3067,7 +3505,6 @@
             if (!canvas.width || !canvas.height) return;
 
             ctx.save();
-            // 논리 해상도(800x600)를 실제 캔버스 픽셀 크기에 맞춰 자동 스케일링
             const scaleX = canvas.width / LOGICAL_WIDTH;
             const scaleY = canvas.height / LOGICAL_HEIGHT;
             ctx.scale(scaleX, scaleY);
@@ -3088,7 +3525,6 @@
                 ctx.save();
                 ctx.translate(pendingBananaX, 0);
 
-                // 낙하 예상 세로 점선 가이드
                 ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
                 ctx.lineWidth = 3;
                 ctx.setLineDash([8, 6]);
@@ -3098,7 +3534,6 @@
                 ctx.stroke();
                 ctx.setLineDash([]);
 
-                // 상단 경고 배지 및 카운트다운
                 ctx.translate(0, 40);
                 ctx.scale(pulse, pulse);
                 ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
@@ -3109,7 +3544,6 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // 아래쪽 화살표 꼭지
                 ctx.fillStyle = '#dc2626';
                 ctx.beginPath();
                 ctx.moveTo(-9, 23);
@@ -3189,7 +3623,6 @@
 
         function gameLoop(timestamp) {
             if (!lastTimestamp) lastTimestamp = timestamp;
-            // 탭 전환 시 물리 폭주 방지를 위해 최대 dt를 0.05초로 제한
             const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
             lastTimestamp = timestamp;
 
@@ -3200,9 +3633,9 @@
             requestAnimationFrame(gameLoop);
         }
 
-        // 윈도우 로드 완료 후 캔버스 크기 초기화 및 게임 루프 시작
+        // 윈도우 로드 완료 후 방향/레이아웃 초기화 및 게임 루프 시작
         window.onload = function () {
-            resizeCanvas();
+            updateLayoutAndOrientation();
             updateSkillButtonUI();
             requestAnimationFrame(gameLoop);
         };
