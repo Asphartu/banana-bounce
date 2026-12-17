@@ -23,4 +23,5 @@ jobs:
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ASPHARTU_BANANA_E8E89 }}
           projectId: asphartu-banana-e8e89
+          target: c4cea1
           channelId: live

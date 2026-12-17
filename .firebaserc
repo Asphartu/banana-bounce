@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "asphartu-banana-e8e89"
+  },
+  "targets": {
+    "asphartu-banana-e8e89": {
+      "hosting": {
+        "c4cea1": [
+          "asphartu-banana"
+        ]
+      }
+    }
   }
 }

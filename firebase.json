@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "target": "c4cea1",
     "public": ".",
     "ignore": [
       "firebase.json",
