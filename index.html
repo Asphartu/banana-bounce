@@ -26,9 +26,14 @@
             border-radius: 1rem;
         }
 
+        /* PC 기본 레이아웃: 상단바·4:3 캔버스·하단 버튼이 동일한 가로폭을 공유하며 한 화면(100dvh) 안에 안전하게 들어오도록 설정 */
+        #gameShell {
+            width: min(100%, 54rem, calc(max(280px, 100dvh - 172px) * 4 / 3));
+        }
+
         /* PC 기본 4:3 정비율 캔버스 크기 */
         .desktop-canvas-box {
-            width: min(100%, calc(66vh * 4 / 3));
+            width: 100%;
             aspect-ratio: 4 / 3;
         }
 
@@ -139,11 +144,14 @@
 
         /* 모바일 가로 게임패드 모드 활성화 시 3열 콘솔 레이아웃으로 전환 */
         body.mobile-gamepad-mode {
+            height: 100dvh !important;
             padding: 0 !important;
             overflow: hidden !important;
         }
 
         body.mobile-gamepad-mode #appStage {
+            height: 100%;
+            margin: 0 !important;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -386,7 +394,7 @@
         }
     </style>
 </head>
-<body class="h-[100dvh] sm:h-auto sm:min-h-screen flex flex-col items-center justify-center p-1.5 sm:p-4 overflow-hidden sm:overflow-x-hidden">
+<body class="min-h-[100dvh] flex flex-col items-center justify-start p-1.5 sm:p-3 overflow-x-hidden overflow-y-auto">
 
     <!-- 모바일 세로 접속 시 가로 회전 유도 & 자동 일시정지 오버레이 (A안) -->
     <div id="rotateOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center">
@@ -423,31 +431,31 @@
     </div>
 
     <!-- 전체 스테이지 (강제 90도 가로 회전 시 이 컨테이너가 회전함) -->
-    <div id="appStage" class="w-full h-full sm:h-auto flex flex-col items-center justify-center">
+    <div id="appStage" class="w-full my-auto flex flex-col items-center">
 
-        <!-- 전체 게임 셸 (PC: 상하 3단 / 모바일 가로: 좌-중앙(4:3)-우 양손 패드) -->
-        <div id="gameShell" class="w-full max-w-4xl h-full sm:h-auto flex flex-col items-center justify-between sm:justify-center gap-1.5 sm:gap-3">
+        <!-- 전체 게임 셸 (PC: 상하 3단 동일 폭 정렬 / 모바일 가로: 좌-중앙(4:3)-우 양손 패드) -->
+        <div id="gameShell" class="flex flex-col items-center justify-center gap-1.5 sm:gap-2.5">
 
             <!-- 상단 상태바 (모바일 가로모드에서는 좌/우 상단 위젯으로 자동 분리) -->
-            <div id="topHudBar" class="w-full shrink-0 bg-white/90 backdrop-blur-md rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2.5 shadow-xl border-2 border-white/60 flex items-center justify-between gap-1.5 sm:gap-2">
+            <div id="topHudBar" class="w-full shrink-0 bg-white/90 backdrop-blur-md rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-xl border-2 border-white/60 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
                 <!-- 스코어 및 타이틀 그룹 -->
-                <div id="hudStatsGroup" class="flex items-center justify-between flex-1 sm:flex-initial gap-2 sm:gap-5">
-                    <div id="hudTitleBox" class="flex items-center gap-1.5 sm:gap-2">
-                        <span class="text-lg sm:text-3xl">🍌</span>
-                        <h1 class="text-sm sm:text-2xl text-amber-900 tracking-wide whitespace-nowrap">바나나 바운스</h1>
+                <div id="hudStatsGroup" class="flex flex-wrap items-center justify-between flex-1 sm:flex-initial gap-2 sm:gap-3.5">
+                    <div id="hudTitleBox" class="flex items-center gap-1.5">
+                        <span class="text-lg sm:text-2xl">🍌</span>
+                        <h1 class="text-sm sm:text-xl md:text-2xl text-amber-900 tracking-wide whitespace-nowrap">바나나 바운스</h1>
                     </div>
 
                     <!-- 실시간 스코어 및 생존 시간 -->
-                    <div id="hudBadgesBox" class="flex items-center gap-1.5 sm:gap-4 text-xs sm:text-lg">
-                        <div class="bg-amber-100 border border-amber-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-amber-900 flex items-center justify-between gap-1 whitespace-nowrap">
+                    <div id="hudBadgesBox" class="flex items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm md:text-base">
+                        <div class="bg-amber-100 border border-amber-300 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl text-amber-900 flex items-center justify-between gap-1 whitespace-nowrap">
                             <span>⏱️</span>
                             <span id="timeDisplay" class="font-bold text-amber-700">0.0초</span>
                         </div>
-                        <div class="bg-yellow-100 border border-yellow-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-yellow-900 flex items-center justify-between gap-1 whitespace-nowrap">
+                        <div class="bg-yellow-100 border border-yellow-300 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl text-yellow-900 flex items-center justify-between gap-1 whitespace-nowrap">
                             <span>⭐</span>
                             <span id="scoreDisplay" class="font-bold text-yellow-700">0</span>
                         </div>
-                        <div id="bestBadgeBox" class="hidden sm:flex bg-sky-100 border border-sky-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-sky-900 items-center justify-between gap-1 whitespace-nowrap">
+                        <div id="bestBadgeBox" class="hidden sm:flex bg-sky-100 border border-sky-300 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl text-sky-900 items-center justify-between gap-1 whitespace-nowrap">
                             <span>🏆</span>
                             <span id="bestDisplay" class="font-bold text-sky-700">0.0초</span>
                         </div>
@@ -462,7 +470,7 @@
                     <button id="fullscreenToggleBtn" type="button" class="sm:hidden px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm shadow transition whitespace-nowrap" title="전체화면 전환">
                         ⛶
                     </button>
-                    <button id="soundToggleBtn" type="button" class="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/90 sm:bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-base shadow sm:shadow-none transition whitespace-nowrap" title="효과음 켜기/끄기">
+                    <button id="soundToggleBtn" type="button" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-white/90 sm:bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-sm md:text-base shadow sm:shadow-none transition whitespace-nowrap" title="효과음 켜기/끄기">
                         <span id="soundIconSpan">🔊</span><span class="sound-label-text"> 소리 켜짐</span>
                     </button>
                 </div>
@@ -493,7 +501,7 @@
                                     <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
                                     <canvas id="previewNinja" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
                                     <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">바이오스파크</span>
-                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">황금장식 & 망토</span>
+                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">그림자 분신술</span>
                                 </button>
 
                                 <!-- 캐릭터 2: 치이카와 -->
@@ -501,7 +509,7 @@
                                     <span class="check-badge absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
                                     <canvas id="previewChiikawa" width="120" height="105" class="w-[50px] h-[44px] sm:w-[78px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
                                     <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">치이카와</span>
-                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">곰돌이 크로스백</span>
+                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">엣츄! 전체띄우기</span>
                                 </button>
 
                                 <!-- 캐릭터 3: 메타나이트 -->
@@ -517,7 +525,7 @@
                                     <span class="check-badge hidden absolute top-1 right-1 bg-amber-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full">선택</span>
                                     <canvas id="previewShisa" width="130" height="105" class="w-[54px] h-[44px] sm:w-[84px] sm:h-[68px] mb-0.5 sm:mb-1"></canvas>
                                     <span class="text-[11px] sm:text-sm text-slate-800 whitespace-nowrap">시사</span>
-                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">갈색 눈썹 & 갈기</span>
+                                    <span class="hidden sm:block text-[10px] font-sans text-slate-500">바닥 수호 결계</span>
                                 </button>
                             </div>
                         </div>
@@ -764,6 +772,55 @@
                     filter.connect(noiseGain);
                     noiseGain.connect(audioCtx.destination);
                     whiteNoise.start(now);
+                } else if (type === 'clone') {
+                    // 바이오스파크 인법 그림자 분신술 소환 효과음 ("펑!" 연막 + 동양풍 인법 차임)
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.06);
+                    osc.frequency.setValueAtTime(1046.5, now + 0.12);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+
+                    const bufferSize = Math.floor(audioCtx.sampleRate * 0.18);
+                    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+                    }
+                    const smokeNoise = audioCtx.createBufferSource();
+                    smokeNoise.buffer = noiseBuffer;
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(950, now);
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.34, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    smokeNoise.connect(filter);
+                    filter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    smokeNoise.start(now);
+                } else if (type === 'barrier') {
+                    // 시사 수호 결계 전개 효과음 (따뜻하고 든든한 황금 종/화음)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(392.0, now);
+                    osc.frequency.setValueAtTime(493.88, now + 0.07);
+                    osc.frequency.setValueAtTime(587.33, now + 0.14);
+                    osc.frequency.setValueAtTime(783.99, now + 0.21);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+                } else if (type === 'barrier_bounce') {
+                    // 시사 수호 결계가 바닥 바나나를 튕겨 올려 살려줄 때 "탱~!" 스프링 사운드
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.22);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
                 } else if (type === 'dash') {
                     // 재빠른 대시 바람 효과음
                     osc.type = 'triangle';
@@ -896,7 +953,7 @@
         }
 
         // ==========================================
-        // 캐릭터별 스킬 설정 및 스택형 충전 관리
+        // 캐릭터별 스킬 설정 및 스택형 충전 관리 (4인 전원 구현)
         // ==========================================
         const btnSkill = document.getElementById('btnSkill');
         const skillBtnIcon = document.getElementById('skillBtnIcon');
@@ -919,14 +976,37 @@
                 maxStacks: 2,
                 implemented: true
             },
-            ninja: { name: '스킬 준비중', icon: '✨', implemented: false },
-            shisa: { name: '스킬 준비중', icon: '✨', implemented: false }
+            ninja: {
+                name: '분신술',
+                icon: '🥷',
+                chargeType: 'time',
+                chargeTime: 9.0,
+                maxStacks: 2,
+                implemented: true
+            },
+            shisa: {
+                name: '수호결계',
+                icon: '🦁',
+                chargeType: 'bounces',
+                requiredBounces: 8,
+                maxStacks: 2,
+                implemented: true
+            }
         };
 
         let skillStacks = 0;       // 현재 보유한 스킬 스택 수 (0 ~ maxStacks)
         let skillSubCharge = 0;    // 다음 스택까지의 진행도 (튕김 횟수 또는 경과 시간)
         let skillEffects = [];     // 스킬 전용 시각 이펙트 배열
         let skillProjectiles = []; // 메타나이트 관통 검기 등 투사체 배열
+        let shadowClones = [];     // 바이오스파크 AI 그림자 분신 배열
+        const shisaBarrier = {     // 시사 바닥 수호 결계 상태
+            active: false,
+            timer: 0,
+            maxTimer: 6.5,
+            charges: 0,
+            maxCharges: 2,
+            bounceFlash: 0
+        };
 
         // 스킬 버튼 텍스트 및 스택/충전 상태 갱신
         function updateSkillButtonUI() {
@@ -939,7 +1019,7 @@
             }
 
             if (skill.chargeType === 'bounces') {
-                // 치이카와: 10회 튕김당 1스택 (최대 2스택)
+                // 튕김 충전형 (치이카와 10회, 시사 8회 / 최대 2스택)
                 skillBtnIcon.textContent = skill.icon;
                 if (skillStacks <= 0) {
                     btnSkill.disabled = true;
@@ -955,7 +1035,7 @@
             }
 
             if (skill.chargeType === 'time') {
-                // 메타나이트: 4.0초당 1스택 (최대 2스택)
+                // 시간 충전형 (메타나이트 4초, 바이오스파크 9초 / 최대 2스택)
                 const remain = Math.max(0.1, skill.chargeTime - skillSubCharge).toFixed(1);
                 if (skillStacks <= 0) {
                     btnSkill.disabled = true;
@@ -981,12 +1061,11 @@
             if (skillStacks <= 0) return;
 
             if (selectedCharacter === 'chiikawa') {
-                // 치이카와 스킬: 엣츄! 재채기 (1스택 소모, 모든 바나나를 하늘 높이 띄움)
+                // 1) 치이카와 스킬: 엣츄! 재채기 (1스택 소모, 모든 바나나를 하늘 높이 띄움)
                 skillStacks--;
                 player.bounceAnim = 1.0;
                 playSound('sneeze');
 
-                // 화면의 모든 바나나를 하늘로 강하게 띄우기
                 for (let i = 0; i < bananas.length; i++) {
                     const b = bananas[i];
                     b.vy = -780 - Math.random() * 90;
@@ -997,7 +1076,6 @@
                     createBounceParticles(b.x, b.y, '#fbcfe8', 12);
                 }
 
-                // 치이카와 주변 재채기 돌풍 파티클 & 파동 이펙트 생성
                 createBounceParticles(player.x, player.y - 55, '#ffffff', 22);
                 createBounceParticles(player.x, player.y - 55, '#f9a8d4', 14);
                 createFloatingText(player.x, player.y - 108, '엣츄!! 🤧💨', '#ffffff');
@@ -1013,7 +1091,7 @@
                 updateHUD();
                 updateSkillButtonUI();
             } else if (selectedCharacter === 'metaknight') {
-                // 메타나이트 스킬 (B안): 갈락시아 관통 강타 검기 발사 (1스택 소모, 검기 시에만 검 발도!)
+                // 2) 메타나이트 스킬: 갈락시아 관통 강타 검기 발사
                 skillStacks--;
                 player.skillAnim = 1.0;
                 player.bounceAnim = 0.45;
@@ -1039,6 +1117,73 @@
                 createBounceParticles(spawnX, spawnY, '#fef08a', 10);
                 createBounceParticles(spawnX, spawnY, '#c084fc', 6);
                 createFloatingText(player.x, player.y - 104, dir > 0 ? '검기!! ⚔️✨' : '✨⚔️ 검기!!', '#fef08a');
+
+                updateSkillButtonUI();
+            } else if (selectedCharacter === 'ninja') {
+                // 3) 바이오스파크 스킬: 인법! 그림자 분신술 (6.5초간 위험한 바나나를 자동 추적해 받아내는 AI 분신 소환)
+                skillStacks--;
+                player.bounceAnim = 0.85;
+                playSound('clone');
+
+                const offsetDir = player.x > LOGICAL_WIDTH / 2 ? -1 : 1;
+                const cloneX = Math.max(60, Math.min(LOGICAL_WIDTH - 60, player.x + offsetDir * 44));
+
+                shadowClones.push({
+                    x: cloneX,
+                    y: GROUND_Y,
+                    vx: offsetDir * 220,
+                    vy: -240,
+                    isGrounded: false,
+                    radius: 46,
+                    width: 88,
+                    height: 92,
+                    maxSpeed: 575,
+                    facing: offsetDir,
+                    bounceAnim: 0.7,
+                    legPhase: 0,
+                    clothPhase: player.clothPhase + 1.2,
+                    isBlinking: false,
+                    life: 6.5,
+                    maxLife: 6.5
+                });
+
+                skillEffects.push({
+                    type: 'ninja_smoke',
+                    x: cloneX,
+                    y: GROUND_Y - 45,
+                    life: 0.55,
+                    maxLife: 0.55
+                });
+
+                createBounceParticles(cloneX, GROUND_Y - 46, '#e9d5ff', 18);
+                createBounceParticles(cloneX, GROUND_Y - 46, '#c084fc', 12);
+                createFloatingText(player.x, player.y - 108, '인법! 그림자 분신술! 🥷💨', '#e9d5ff');
+
+                updateSkillButtonUI();
+            } else if (selectedCharacter === 'shisa') {
+                // 4) 시사 스킬: 오키나와 수호 결계 (바닥 전체에 황금·주황 수호 방석 전개, 추락 바나나 자동 세이브)
+                skillStacks--;
+                player.bounceAnim = 1.0;
+                playSound('barrier');
+
+                shisaBarrier.active = true;
+                shisaBarrier.timer = 7.0;
+                shisaBarrier.maxTimer = 7.0;
+                shisaBarrier.charges = Math.min(4, (shisaBarrier.charges || 0) + 2);
+                shisaBarrier.maxCharges = Math.max(2, shisaBarrier.charges);
+                shisaBarrier.bounceFlash = 0.85;
+
+                skillEffects.push({
+                    type: 'shisa_aura',
+                    x: player.x,
+                    y: player.y - 44,
+                    life: 0.75,
+                    maxLife: 0.75
+                });
+
+                createBounceParticles(player.x, player.y - 45, '#fde047', 18);
+                createBounceParticles(player.x, player.y - 45, '#fb923c', 14);
+                createFloatingText(player.x, player.y - 108, `로(郎)! 수호 결계!! 🛡️x${shisaBarrier.charges}`, '#fef08a');
 
                 updateSkillButtonUI();
             }
@@ -1074,8 +1219,162 @@
             });
         }
 
+        // 바이오스파크 그림자 분신 렌더링 (기존 drawNinjaModel을 그대로 활용 + 보라색 영체 오라 & 지속시간 게이지)
+        function drawShadowClones() {
+            for (const cl of shadowClones) {
+                const blinkAlpha = cl.life < 1.4
+                    ? 0.42 + Math.abs(Math.sin(cl.life * 14)) * 0.38
+                    : 0.76;
+
+                ctx.save();
+                ctx.translate(cl.x, cl.y);
+
+                // 분신 바닥 보라색 그림자
+                const heightFromGround = Math.max(0, GROUND_Y - cl.y);
+                const shadowScale = Math.max(0.42, 1 - heightFromGround / 230);
+                ctx.save();
+                ctx.translate(0, heightFromGround);
+                ctx.scale(shadowScale, 1);
+                ctx.fillStyle = 'rgba(88, 28, 135, 0.38)';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 40, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 분신 움직임 바운스 & 스쿼시
+                const runBounce = cl.isGrounded && Math.abs(cl.vx) >= 20
+                    ? Math.abs(Math.sin(cl.legPhase)) * -4.2
+                    : 0;
+                ctx.save();
+                ctx.translate(0, runBounce);
+                ctx.scale(cl.facing, 1);
+
+                const squashX = 1 + Math.sin(cl.bounceAnim * Math.PI) * 0.16;
+                const squashY = 1 - Math.sin(cl.bounceAnim * Math.PI) * 0.14;
+                ctx.scale(squashX, squashY);
+
+                ctx.globalAlpha = blinkAlpha;
+                ctx.shadowColor = '#c084fc';
+                ctx.shadowBlur = 14;
+                drawNinjaModel(ctx, cl);
+                ctx.restore();
+
+                // 분신 머리 위 남은 지속시간 미니 게이지 & 배지
+                const lifeRatio = Math.max(0, cl.life / cl.maxLife);
+                ctx.save();
+                ctx.translate(0, -104);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.beginPath();
+                ctx.roundRect(-24, -6, 48, 8, 4);
+                ctx.fill();
+
+                const barGrad = ctx.createLinearGradient(-22, 0, 22, 0);
+                barGrad.addColorStop(0, '#c084fc');
+                barGrad.addColorStop(1, '#fde047');
+                ctx.fillStyle = barGrad;
+                ctx.beginPath();
+                ctx.roundRect(-22, -4.5, Math.max(4, 44 * lifeRatio), 5, 2.5);
+                ctx.fill();
+
+                ctx.fillStyle = '#f3e8ff';
+                ctx.font = 'bold 11px Jua, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🥷분신', 0, -10);
+                ctx.restore();
+
+                ctx.restore();
+            }
+        }
+
+        // 시사 바닥 수호 결계 렌더링
+        function drawShisaBarrier() {
+            if (!shisaBarrier.active || shisaBarrier.charges <= 0) return;
+
+            const ratio = Math.max(0, shisaBarrier.timer / shisaBarrier.maxTimer);
+            const pulse = 0.85 + Math.sin(survivalTime * 9) * 0.15;
+            const flashBoost = shisaBarrier.bounceFlash * 0.45;
+            const lowTimeBlink = shisaBarrier.timer < 1.5 && Math.sin(survivalTime * 22) < 0 ? 0.5 : 1.0;
+
+            ctx.save();
+            ctx.globalAlpha = lowTimeBlink;
+
+            // 1) 잔디 위 전체를 감싸는 황금·주황 수호 빛 쿠션 레이어
+            const padX = 14;
+            const padW = LOGICAL_WIDTH - padX * 2;
+            const padY = GROUND_Y - 14 - shisaBarrier.bounceFlash * 5;
+            const padH = 20 + shisaBarrier.bounceFlash * 6;
+
+            const glowGrad = ctx.createLinearGradient(0, GROUND_Y - 46, 0, GROUND_Y + 12);
+            glowGrad.addColorStop(0, 'rgba(253, 224, 71, 0)');
+            glowGrad.addColorStop(0.65, `rgba(251, 146, 60, ${0.24 * pulse + flashBoost})`);
+            glowGrad.addColorStop(1, `rgba(250, 204, 21, ${0.55 * pulse + flashBoost})`);
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(padX, GROUND_Y - 46, padW, 56);
+
+            // 2) 탄력 있는 수호 결계 본체 바
+            const barGrad = ctx.createLinearGradient(padX, padY, padX, padY + padH);
+            barGrad.addColorStop(0, '#fef9c3');
+            barGrad.addColorStop(0.45, '#facc15');
+            barGrad.addColorStop(1, '#ea580c');
+
+            ctx.shadowColor = '#f59e0b';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = barGrad;
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.roundRect(padX, padY, padW, padH, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // 3) 결계 내부 전통 물결·라멘 그릇 소용돌이 장식 패턴
+            ctx.strokeStyle = 'rgba(120, 53, 15, 0.38)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = padX + 26; x < LOGICAL_WIDTH - padX - 20; x += 48) {
+                ctx.moveTo(x - 12, padY + padH * 0.52);
+                ctx.quadraticCurveTo(x, padY + 3, x + 12, padY + padH * 0.52);
+                ctx.quadraticCurveTo(x + 24, padY + padH - 3, x + 36, padY + padH * 0.52);
+            }
+            ctx.stroke();
+
+            // 4) 중앙 상태 배지 (남은 방어 횟수 & 남은 시간 바)
+            ctx.save();
+            ctx.translate(LOGICAL_WIDTH / 2, GROUND_Y + 26);
+            ctx.fillStyle = 'rgba(69, 26, 3, 0.86)';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-94, -13, 188, 26, 13);
+            ctx.fill();
+            ctx.stroke();
+
+            // 시간 진행 게이지 배경
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+            ctx.beginPath();
+            ctx.roundRect(-88, -9, 176 * ratio, 18, 9);
+            ctx.fill();
+
+            const shieldsText = '🛡️'.repeat(shisaBarrier.charges);
+            ctx.fillStyle = '#fef9c3';
+            ctx.font = 'bold 13px Jua, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`수호 결계 ${shieldsText} (${shisaBarrier.timer.toFixed(1)}초)`, 0, 1);
+            ctx.restore();
+
+            ctx.restore();
+        }
+
         // 스킬 이펙트 및 관통 검기 투사체 렌더링 함수
         function drawSkillEffects() {
+            // 시사 바닥 수호 결계 (캐릭터·바나나 뒤/발밑 레이어)
+            drawShisaBarrier();
+
+            // 바이오스파크 그림자 분신 렌더링
+            drawShadowClones();
+
             // 1) 스킬 시각 이펙트
             for (const ef of skillEffects) {
                 const progress = 1 - ef.life / ef.maxLife;
@@ -1150,6 +1449,46 @@
                     ctx.arc(0, 0, 14 + progress * 32, 0, Math.PI * 2);
                     ctx.stroke();
                     ctx.restore();
+                } else if (ef.type === 'ninja_smoke') {
+                    // 바이오스파크 인법 연막 구름 ("펑!")
+                    ctx.save();
+                    const alpha = Math.max(0, ef.life / ef.maxLife);
+                    ctx.translate(ef.x, ef.y);
+                    ctx.globalAlpha = alpha * 0.88;
+                    const puffOffsets = [
+                        { dx: 0, dy: 0, r: 24 + progress * 26 },
+                        { dx: -20 - progress * 18, dy: 8, r: 18 + progress * 18 },
+                        { dx: 20 + progress * 18, dy: 6, r: 18 + progress * 18 },
+                        { dx: -10, dy: -16 - progress * 14, r: 16 + progress * 16 },
+                        { dx: 12, dy: -14 - progress * 14, r: 15 + progress * 16 }
+                    ];
+                    ctx.fillStyle = '#f3e8ff';
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 3 * alpha;
+                    for (const pf of puffOffsets) {
+                        ctx.beginPath();
+                        ctx.arc(pf.dx, pf.dy, pf.r, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                } else if (ef.type === 'shisa_aura') {
+                    // 시사 결계 발동 시 퍼져나가는 황금빛 수호 파동
+                    ctx.save();
+                    const alpha = Math.max(0, ef.life / ef.maxLife);
+                    ctx.globalAlpha = alpha * 0.8;
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 7 * alpha;
+                    ctx.beginPath();
+                    ctx.arc(ef.x, ef.y, 28 + progress * 240, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#fb923c';
+                    ctx.lineWidth = 4 * alpha;
+                    ctx.beginPath();
+                    ctx.arc(ef.x, ef.y, 16 + progress * 175, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
                 }
             }
 
@@ -1179,7 +1518,6 @@
                     ctx.translate(p.x, p.y);
                     ctx.scale(p.dir, 1);
 
-                    // 보라색 외곽 오라 글로우
                     ctx.shadowColor = '#c084fc';
                     ctx.shadowBlur = 14;
                     const outerGrad = ctx.createLinearGradient(-22, -50, 28, 50);
@@ -1194,7 +1532,6 @@
                     ctx.closePath();
                     ctx.fill();
 
-                    // 내부 밝은 황금·화이트 코어 칼날
                     ctx.shadowBlur = 0;
                     ctx.fillStyle = '#fef9c3';
                     ctx.beginPath();
@@ -1204,7 +1541,6 @@
                     ctx.closePath();
                     ctx.fill();
 
-                    // 갈락시아 특유의 날카로운 에너지 스파크 라인
                     ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2.5;
                     ctx.lineCap = 'round';
@@ -1276,6 +1612,11 @@
             skillSubCharge = 0;
             skillEffects = [];
             skillProjectiles = [];
+            shadowClones = [];
+            shisaBarrier.active = false;
+            shisaBarrier.timer = 0;
+            shisaBarrier.charges = 0;
+            shisaBarrier.bounceFlash = 0;
 
             spawnBanana(true);
             updateHUD();
@@ -1302,7 +1643,6 @@
         }
 
         function resizeCanvas() {
-            // clientWidth/clientHeight는 CSS 90도 회전(transform)과 무관하게 정확한 4:3 레이아웃 크기를 반환
             const cssW = container.clientWidth;
             const cssH = container.clientHeight;
             if (cssW <= 0 || cssH <= 0) return;
@@ -1316,20 +1656,18 @@
             const vpW = Math.round(window.visualViewport ? window.visualViewport.width : window.innerWidth);
             const vpH = Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
 
-            const hasCoarsePointer = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+            const isPrimaryCoarse = window.matchMedia('(pointer: coarse)').matches;
+            const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
             const minSide = Math.min(vpW, vpH);
             const maxSide = Math.max(vpW, vpH);
 
-            // 스마트폰 및 소형 태블릿 감지 (일반 데스크톱/터치 노트북 대화면은 기존 PC 레이아웃 유지)
-            const isMobileViewport = minSide <= 560 || (hasCoarsePointer && maxSide <= 1024 && minSide <= 820);
+            const isMobileViewport = (isPrimaryCoarse || isMobileUA) && maxSide <= 1180 && minSide <= 840;
             const isPhysicalPortrait = vpH > vpW;
 
-            // 기기를 실제로 가로로 돌렸다면 강제 90도 회전 모드를 자연스럽게 해제 (이중 회전 방지)
             if (!isPhysicalPortrait && forcedLandscape) {
                 forcedLandscape = false;
             }
 
-            // 1) 모바일 세로 상태이고 강제 회전도 켜지 않은 경우 -> 회전 안내 오버레이 + 자동 일시정지
             const shouldShowRotatePrompt = isMobileViewport && isPhysicalPortrait && !forcedLandscape;
             if (shouldShowRotatePrompt) {
                 rotateOverlay.classList.remove('hidden');
@@ -1343,7 +1681,6 @@
                 isOrientationPaused = false;
             }
 
-            // 2) 강제 90도 회전(세로 잠금 유저용) 스타일 적용/해제
             const isForcedActive = isMobileViewport && isPhysicalPortrait && forcedLandscape;
             unrotateBtn.classList.toggle('hidden', !isForcedActive);
 
@@ -1363,7 +1700,6 @@
                 appStage.style.transform = '';
             }
 
-            // 3) 모바일 가로(실제 가로 또는 강제 90도 가로)일 때 양손 게임패드 모드 + 중앙 4:3 정비율 계산
             const useMobileGamepad = isMobileViewport && (!isPhysicalPortrait || forcedLandscape);
             document.body.classList.toggle('mobile-gamepad-mode', useMobileGamepad);
 
@@ -1371,7 +1707,6 @@
                 const stageW = isForcedActive ? vpH : vpW;
                 const stageH = isForcedActive ? vpW : vpH;
 
-                // 양옆 엄지 패드 최소 폭 확보 후 중앙 캔버스를 정확한 4:3 비율로 최대화
                 const minSidePad = Math.max(96, Math.min(156, Math.floor(stageW * 0.175)));
                 const availW = Math.max(220, stageW - minSidePad * 2 - 28);
                 const availH = Math.max(165, stageH - 14);
@@ -1393,7 +1728,6 @@
             resizeCanvas();
         }
 
-        // 강제 90도 가로 회전 버튼 (세로 회전 잠금 유저용 원터치 전환)
         btnForceRotate.addEventListener('click', () => {
             initAudio();
             playSound('jump');
@@ -1401,14 +1735,12 @@
             updateLayoutAndOrientation();
         });
 
-        // 강제 90도 회전 해제 버튼 (다시 세로 안내 화면으로 복귀)
         unrotateBtn.addEventListener('click', () => {
             initAudio();
             forcedLandscape = false;
             updateLayoutAndOrientation();
         });
 
-        // 전체화면 + 가로 방향 잠금 요청 헬퍼
         async function requestLandscapeFullscreen(fallbackToForceRotate = true) {
             initAudio();
             try {
@@ -1423,9 +1755,7 @@
                 if (screen.orientation && screen.orientation.lock) {
                     await screen.orientation.lock('landscape').catch(() => {});
                 }
-            } catch (e) {
-                // 전체화면 미지원 브라우저(iOS Safari 등) 무시 후 폴백 진행
-            }
+            } catch (e) {}
 
             setTimeout(() => {
                 const vpW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
@@ -1470,7 +1800,7 @@
             if (gameState !== 'PLAYING' || isOrientationPaused) return;
             const now = performance.now();
             if (dir < 0) {
-                lastTapRightTime = 0; // 반대 방향 입력 시 이전 탭 기록 초기화
+                lastTapRightTime = 0;
                 if (lastTapLeftTime > 0 && now - lastTapLeftTime < DASH_DOUBLE_TAP_MS) {
                     initAudio();
                     triggerDash(-1);
@@ -1479,7 +1809,7 @@
                     lastTapLeftTime = now;
                 }
             } else {
-                lastTapLeftTime = 0; // 반대 방향 입력 시 이전 탭 기록 초기화
+                lastTapLeftTime = 0;
                 if (lastTapRightTime > 0 && now - lastTapRightTime < DASH_DOUBLE_TAP_MS) {
                     initAudio();
                     triggerDash(1);
@@ -1506,7 +1836,6 @@
         window.addEventListener('keydown', (e) => {
             if (isOrientationPaused) return;
 
-            // 시작 화면 및 게임 오버 화면에서 스페이스바로 버튼 실행
             if (e.code === 'Space' && gameState !== 'PLAYING') {
                 e.preventDefault();
                 if (!e.repeat) {
@@ -1684,7 +2013,6 @@
         // 5. 물리 업데이트 로직 (중력 & 방향별 바운스)
         // ==========================================
         function updatePhysics(dt) {
-            // 모바일 세로 회전 안내 오버레이가 떠 있는 동안에는 안전하게 전체 물리 일시정지
             if (isOrientationPaused) return;
 
             // 배경 구름 이동
@@ -1712,7 +2040,7 @@
                 bannerAlertTimer -= dt;
             }
 
-            // 시간 충전형 스킬(메타나이트 검기: 4초마다 1스택, 최대 2스택) 업데이트
+            // 시간 충전형 스킬 (메타나이트 검기 4초 / 바이오스파크 분신술 9초, 최대 2스택) 업데이트
             const currentSkill = CHARACTER_SKILLS[selectedCharacter];
             if (currentSkill && currentSkill.implemented && currentSkill.chargeType === 'time') {
                 if (skillStacks < currentSkill.maxStacks) {
@@ -1725,11 +2053,116 @@
                         createFloatingText(
                             player.x,
                             player.y - 104,
-                            `${currentSkill.icon} 검기 충전! (${skillStacks}/${currentSkill.maxStacks})`,
-                            '#fde047'
+                            `${currentSkill.icon} ${currentSkill.name} 충전! (${skillStacks}/${currentSkill.maxStacks})`,
+                            selectedCharacter === 'ninja' ? '#e9d5ff' : '#fde047'
                         );
                     }
                     updateSkillButtonUI();
+                }
+            }
+
+            // 시사 수호 결계 지속시간 업데이트
+            if (shisaBarrier.active) {
+                shisaBarrier.timer -= dt;
+                if (shisaBarrier.bounceFlash > 0) {
+                    shisaBarrier.bounceFlash = Math.max(0, shisaBarrier.bounceFlash - dt * 3.5);
+                }
+                if (shisaBarrier.timer <= 0 || shisaBarrier.charges <= 0) {
+                    shisaBarrier.active = false;
+                    shisaBarrier.charges = 0;
+                }
+            }
+
+            // 바이오스파크 AI 그림자 분신 업데이트 (가장 위험한 바나나를 자동 추적 & 바운스)
+            for (let i = shadowClones.length - 1; i >= 0; i--) {
+                const cl = shadowClones[i];
+                cl.life -= dt;
+                if (cl.life <= 0) {
+                    skillEffects.push({
+                        type: 'ninja_smoke',
+                        x: cl.x,
+                        y: cl.y - 45,
+                        life: 0.4,
+                        maxLife: 0.4
+                    });
+                    shadowClones.splice(i, 1);
+                    continue;
+                }
+
+                // 목표 바나나 선정: 바닥에 가장 빨리 닿을 위험한 바나나 우선 + 본체와 반대편 바나나 우선 커버
+                let targetBanana = null;
+                let bestUrgency = -Infinity;
+                for (let j = 0; j < bananas.length; j++) {
+                    const b = bananas[j];
+                    const distToGround = Math.max(20, GROUND_Y - b.y);
+                    const fallFactor = b.vy > 0 ? b.vy * 1.35 : b.vy * 0.35;
+                    const distFromPlayerBonus = Math.min(260, Math.abs(b.x - player.x)) * 0.45;
+                    const otherClonePenalty = shadowClones.some((other, idx) => idx !== i && Math.abs(other.x - b.x) < 70) ? 180 : 0;
+                    const urgency = (600 - distToGround) + fallFactor + distFromPlayerBonus - otherClonePenalty;
+                    if (urgency > bestUrgency) {
+                        bestUrgency = urgency;
+                        targetBanana = b;
+                    }
+                }
+
+                if (targetBanana) {
+                    // 바나나가 약 0.16초 뒤 위치할 예상 X좌표를 향해 이동
+                    const predictedX = Math.max(50, Math.min(LOGICAL_WIDTH - 50, targetBanana.x + targetBanana.vx * 0.16));
+                    const diffX = predictedX - cl.x;
+                    if (Math.abs(diffX) > 10) {
+                        const dir = diffX > 0 ? 1 : -1;
+                        cl.vx += dir * 3200 * dt;
+                        if (cl.vx > cl.maxSpeed) cl.vx = cl.maxSpeed;
+                        if (cl.vx < -cl.maxSpeed) cl.vx = -cl.maxSpeed;
+                        cl.facing = dir;
+                    } else {
+                        cl.vx *= Math.pow(0.001, dt);
+                    }
+
+                    // 낮게 떨어지는 바나나가 가까워지면 분신도 날렵하게 점프해서 마중 커트!
+                    if (
+                        cl.isGrounded &&
+                        Math.abs(diffX) < 62 &&
+                        targetBanana.vy > 120 &&
+                        targetBanana.y > GROUND_Y - 190 &&
+                        targetBanana.y < GROUND_Y - 85
+                    ) {
+                        cl.vy = -500;
+                        cl.isGrounded = false;
+                    }
+                } else {
+                    cl.vx *= Math.pow(0.002, dt);
+                }
+
+                if (!cl.isGrounded) {
+                    cl.vy += 1500 * dt;
+                }
+                cl.x += cl.vx * dt;
+                cl.y += cl.vy * dt;
+
+                if (cl.y >= GROUND_Y) {
+                    cl.y = GROUND_Y;
+                    cl.vy = 0;
+                    cl.isGrounded = true;
+                }
+
+                const cloneHalfW = cl.width / 2;
+                if (cl.x < cloneHalfW) {
+                    cl.x = cloneHalfW;
+                    cl.vx = 0;
+                } else if (cl.x > LOGICAL_WIDTH - cloneHalfW) {
+                    cl.x = LOGICAL_WIDTH - cloneHalfW;
+                    cl.vx = 0;
+                }
+
+                if (Math.abs(cl.vx) > 20 && cl.isGrounded) {
+                    cl.legPhase += Math.abs(cl.vx) * dt * 0.045;
+                } else {
+                    cl.legPhase *= Math.pow(0.05, dt);
+                }
+                cl.clothPhase += dt * (4.8 + Math.abs(cl.vx) * 0.022);
+                if (cl.bounceAnim > 0) {
+                    cl.bounceAnim = Math.max(0, cl.bounceAnim - dt * 5);
                 }
             }
 
@@ -1748,7 +2181,6 @@
 
                 proj.x += proj.vx * dt;
 
-                // 경로상의 모든 바나나 관통 타격 (한 번 맞은 바나나는 중복 타격 방지)
                 for (let j = 0; j < bananas.length; j++) {
                     const b = bananas[j];
                     if (proj.hitBananas.has(b)) continue;
@@ -1759,7 +2191,6 @@
                     if (hitX && hitY) {
                         proj.hitBananas.add(b);
 
-                        // 검기 적중 시 바나나를 하늘 높이 띄우며 진행 방향으로 적당한 스핀 부여
                         b.vy = -720 - Math.random() * 55;
                         b.vx = proj.dir * (230 + Math.random() * 75);
                         b.va = proj.dir * (10 + Math.random() * 4);
@@ -1782,7 +2213,6 @@
                     }
                 }
 
-                // 화면 끝(벽)을 완전히 통과하면 소멸
                 if (proj.x < -80 || proj.x > LOGICAL_WIDTH + 80) {
                     skillProjectiles.splice(i, 1);
                 }
@@ -1792,7 +2222,7 @@
                 dashCooldown = Math.max(0, dashCooldown - dt);
             }
 
-            // 1) 플레이어 이동 업데이트 (대시 중에는 고속 대시 속도 유지)
+            // 1) 플레이어 이동 업데이트
             if (dashTimer > 0) {
                 dashTimer = Math.max(0, dashTimer - dt);
                 player.vx = dashDir * 1120;
@@ -1805,12 +2235,10 @@
                     player.vx += player.speedAccel * dt;
                     player.facing = 1;
                 } else {
-                    // 방향키를 떼면 부드럽게 감속
                     player.vx *= Math.pow(0.0015, dt);
                     if (Math.abs(player.vx) < 8) player.vx = 0;
                 }
 
-                // 최고 속도 제한
                 if (player.vx > player.maxSpeed) player.vx = player.maxSpeed;
                 if (player.vx < -player.maxSpeed) player.vx = -player.maxSpeed;
             }
@@ -1847,23 +2275,21 @@
                 player.vx = 0;
             }
 
-            // 달리기 다리 모션 및 헤딩 모션 감소
             if (Math.abs(player.vx) > 20 && player.isGrounded) {
                 player.legPhase += Math.abs(player.vx) * dt * 0.042;
             } else {
                 player.legPhase *= Math.pow(0.05, dt);
             }
 
-            // 머리끈 & 보라색 망토 스카프 바람 흩날림 및 눈 깜빡임 애니메이션
             player.clothPhase += dt * (4.5 + Math.abs(player.vx) * 0.022);
             player.blinkTimer -= dt;
             if (player.blinkTimer <= 0) {
                 if (!player.isBlinking) {
                     player.isBlinking = true;
-                    player.blinkTimer = 0.13; // 눈 감고 있는 시간
+                    player.blinkTimer = 0.13;
                 } else {
                     player.isBlinking = false;
-                    player.blinkTimer = 2.4 + Math.random() * 2.5; // 다음 깜빡임까지 대기
+                    player.blinkTimer = 2.4 + Math.random() * 2.5;
                 }
             }
 
@@ -1896,7 +2322,7 @@
                 b.y += b.vy * dt;
                 b.angle += b.va * dt;
 
-                // 좌우 벽면 탄성 충돌 (화면 밖으로 나가지 않고 튕김)
+                // 좌우 벽면 탄성 충돌
                 if (b.x - b.radius < 0) {
                     b.x = b.radius;
                     b.vx = Math.abs(b.vx) * 0.9;
@@ -1909,12 +2335,11 @@
                     playSound('wall');
                 }
 
-                // 천장 너무 높이 올라갈 경우 살짝 감속 유도
                 if (b.y < -160 && b.vy < 0) {
                     b.vy *= 0.92;
                 }
 
-                // 캐릭터와 바나나 충돌 검사 (원형 돔 + 몸통 박스 보정)
+                // 2-A) 플레이어 본체와 바나나 충돌 검사
                 const dx = b.x - headCenterX;
                 const dy = b.y - headCenterY;
                 const dist = Math.hypot(dx, dy);
@@ -1960,7 +2385,7 @@
                     player.bounceAnim = 1.0;
                     bounceCount++;
 
-                    // 튕김 횟수 기반 스킬 게이지 충전 (치이카와: 10회당 1스택, 최대 2스택)
+                    // 튕김 횟수 기반 스킬 게이지 충전 (치이카와 10회, 시사 8회 / 최대 2스택)
                     const activeSkill = CHARACTER_SKILLS[selectedCharacter];
                     if (
                         activeSkill &&
@@ -1975,14 +2400,13 @@
                             createFloatingText(
                                 player.x,
                                 player.y - 105,
-                                `${activeSkill.icon} 스킬 충전! (${skillStacks}/${activeSkill.maxStacks})`,
-                                '#f9a8d4'
+                                `${activeSkill.icon} ${activeSkill.name} 충전! (${skillStacks}/${activeSkill.maxStacks})`,
+                                selectedCharacter === 'shisa' ? '#fde047' : '#f9a8d4'
                             );
                         }
                         updateSkillButtonUI();
                     }
 
-                    // 이펙트 및 사운드
                     playSound('bounce');
                     createBounceParticles(b.x, b.y + 10, '#fde047', 15);
 
@@ -1990,6 +2414,76 @@
                     if (hitRatio < -0.32) dirLabel = '↖️ 왼쪽 스핀!';
                     else if (hitRatio > 0.32) dirLabel = '↗️ 오른쪽 스핀!';
                     createFloatingText(b.x, b.y - 20, dirLabel);
+                }
+
+                // 2-B) 바이오스파크 그림자 분신과 바나나 충돌 검사
+                if (b.hitCooldown <= 0 && shadowClones.length > 0) {
+                    for (let cIdx = 0; cIdx < shadowClones.length; cIdx++) {
+                        const cl = shadowClones[cIdx];
+                        const cdx = b.x - cl.x;
+                        const cdy = b.y - (cl.y - 48);
+                        const cDist = Math.hypot(cdx, cdy);
+                        const cloneBodyHit =
+                            Math.abs(b.x - cl.x) < (cl.width * 0.55 + b.radius * 0.7) &&
+                            b.y + b.radius > cl.y - cl.height &&
+                            b.y - b.radius < cl.y - 10;
+
+                        if (cDist < combinedRadius || cloneBodyHit) {
+                            // 분신은 바나나가 화면 중앙 쪽으로 예쁘게 모이도록 스마트 각도 보정
+                            const centerBias = ((LOGICAL_WIDTH / 2 - b.x) / (LOGICAL_WIDTH / 2)) * 0.35;
+                            let hitRatio = (b.x - cl.x) / (cl.radius + b.radius) * 0.55 + centerBias;
+                            hitRatio = Math.max(-0.85, Math.min(0.85, hitRatio));
+
+                            const bounceAngle = hitRatio * (Math.PI * 0.32);
+                            const totalSpeed = 705 + Math.random() * 40;
+
+                            b.vx = Math.sin(bounceAngle) * totalSpeed;
+                            b.vy = -Math.max(540, Math.abs(Math.cos(bounceAngle) * totalSpeed));
+                            b.va = hitRatio * 10;
+                            b.y = Math.min(b.y, cl.y - cl.height - b.radius * 0.6);
+
+                            b.hitCooldown = 0.14;
+                            cl.bounceAnim = 1.0;
+                            bounceCount++;
+
+                            playSound('bounce');
+                            createBounceParticles(b.x, b.y + 8, '#d8b4fe', 12);
+                            createBounceParticles(b.x, b.y + 8, '#fde047', 8);
+                            createFloatingText(b.x, b.y - 22, '🥷 분신 세이브!', '#e9d5ff');
+                            break;
+                        }
+                    }
+                }
+
+                // 2-C) 시사 바닥 수호 결계 세이브 판정 (바닥 추락 직전 자동 바운스!)
+                if (
+                    shisaBarrier.active &&
+                    shisaBarrier.charges > 0 &&
+                    b.vy > 0 &&
+                    b.y + b.radius * 0.65 >= GROUND_Y - 14
+                ) {
+                    b.y = GROUND_Y - 16 - b.radius * 0.65;
+                    b.vy = -760 - Math.random() * 55;
+                    // 벽 구석에 박히지 않도록 중앙 방향으로 부드러운 유도 벡터 부여
+                    b.vx = b.vx * 0.35 + (LOGICAL_WIDTH / 2 - b.x) * 0.38 + (Math.random() - 0.5) * 90;
+                    b.va = (Math.random() - 0.5) * 11;
+                    b.hitCooldown = 0.14;
+
+                    shisaBarrier.charges--;
+                    shisaBarrier.bounceFlash = 1.0;
+                    bounceCount++;
+
+                    playSound('barrier_bounce');
+                    createBounceParticles(b.x, GROUND_Y - 10, '#fde047', 16);
+                    createBounceParticles(b.x, GROUND_Y - 10, '#fb923c', 12);
+
+                    if (shisaBarrier.charges <= 0) {
+                        shisaBarrier.active = false;
+                        createFloatingText(b.x, GROUND_Y - 46, '🛡️ 마지막 결계 세이브!!', '#fef08a');
+                    } else {
+                        createFloatingText(b.x, GROUND_Y - 46, `🛡️ 수호 세이브! (남은 방어 ${shisaBarrier.charges}회)`, '#fef08a');
+                    }
+                    continue;
                 }
 
                 // 3) 바닥 추락 체크 (게임 오버 조건)
@@ -2449,7 +2943,6 @@
             drawSilhouetteParts(true);
             drawSilhouetteParts(false);
 
-            // 눈썹
             c.strokeStyle = inkColor;
             c.lineWidth = 3.4;
             c.beginPath();
@@ -2459,7 +2952,6 @@
             c.quadraticCurveTo(13, -62.8, 16.5, -61.5);
             c.stroke();
 
-            // 분홍 볼터치 + 빗금 3줄
             const drawCheek = (cx, cy) => {
                 c.save();
                 c.translate(cx, cy);
@@ -2481,7 +2973,6 @@
             drawCheek(-22.5, -41.5);
             drawCheek(22.5, -41.5);
 
-            // 눈동자
             const drawEye = (ex, ey, isLeft) => {
                 c.save();
                 c.translate(ex, ey);
@@ -2528,7 +3019,6 @@
             drawEye(-12.5, -50, true);
             drawEye(12.5, -50, false);
 
-            // ω 입과 턱선
             c.strokeStyle = inkColor;
             c.lineWidth = 3.1;
             c.beginPath();
@@ -2541,7 +3031,6 @@
             c.lineTo(2.3, -36.2);
             c.stroke();
 
-            // 분홍 곰돌이 크로스백
             c.save();
             c.fillStyle = '#e5e7eb';
             c.strokeStyle = inkColor;
@@ -2606,7 +3095,6 @@
             ctx.save();
             ctx.translate(player.x, player.y);
 
-            // 1. 바닥 그림자
             const heightFromGround = Math.max(0, GROUND_Y - player.y);
             const shadowScale = Math.max(0.42, 1 - heightFromGround / 230);
             ctx.save();
@@ -2658,7 +3146,7 @@
         const previewMetaKnightCanvas = document.getElementById('previewMetaKnight');
         const previewShisaCanvas = document.getElementById('previewShisa');
 
-        // 캐릭터 3: 메타나이트 신규 3D 날개 모델 기반 HD 렌더링 (검기 스킬 시에만 앞손 발도)
+        // 캐릭터 3: 메타나이트 신규 3D 날개 모델 기반 HD 렌더링
         function drawMetaKnightModel(c, state) {
             const speedRatio = Math.min(1, Math.abs(state.vx) / state.maxSpeed);
             const isAirborne = state.isGrounded === false;
@@ -2676,7 +3164,6 @@
             c.lineJoin = 'round';
             c.lineCap = 'round';
 
-            // 1) 양쪽 박쥐 날개
             const drawBatWing = (attachX, attachY, sideScale, rotOffset) => {
                 c.save();
                 c.translate(attachX, attachY);
@@ -2751,7 +3238,6 @@
             drawBatWing(13, -55, -0.82, wingFlap * 0.9);
             drawBatWing(-13, -56, 1, -wingFlap);
 
-            // 2) 메탈릭 퍼플 철제 부츠
             const drawArmoredBoot = (bx, by, rot, scaleX) => {
                 c.save();
                 c.translate(bx, by);
@@ -2799,7 +3285,6 @@
             drawArmoredBoot(14 - stride * 0.55, -1 - liftBack, -stride * 0.018, 0.95);
             drawArmoredBoot(-9 + stride * 0.65, -0.5 - liftFront, stride * 0.02, 1.04);
 
-            // 3) 다크 네이비 블루 구체 본체
             const bodyGrad = c.createRadialGradient(-7, -54, 5, 0, -43, 33);
             bodyGrad.addColorStop(0, '#3b4f8c');
             bodyGrad.addColorStop(0.55, '#1e2b58');
@@ -2812,7 +3297,6 @@
             c.fill();
             c.stroke();
 
-            // 4) 앞쪽 어깨 견갑 테두리 & 평상시 앞손 건틀릿
             c.save();
             c.fillStyle = '#4c1d95';
             c.strokeStyle = '#f59e0b';
@@ -2845,7 +3329,6 @@
             }
             c.restore();
 
-            // 5) 3D 입체 은빛 메탈릭 가면
             c.save();
             const buildMaskPath = () => {
                 c.beginPath();
@@ -2948,7 +3431,6 @@
             c.restore();
             c.restore();
 
-            // 6) 몸쪽 회색 건틀릿 주먹
             c.save();
             const nearHandX = -20;
             const nearHandY = -27 + Math.sin(state.legPhase) * 1.8;
@@ -2973,7 +3455,6 @@
             c.stroke();
             c.restore();
 
-            // 7) 몸쪽 어깨 갑옷 ('M' 문양)
             c.save();
             c.translate(-21, -46);
 
@@ -3016,7 +3497,6 @@
             c.stroke();
             c.restore();
 
-            // 8) 검기 스킬 발동 시에만 앞손 갈락시아 보검 발도 & 참격 연출
             if (isDrawingSword) {
                 const anim = skillAnimVal;
                 const slashAlpha = Math.min(1, anim * 1.35);
@@ -3512,11 +3992,11 @@
             // 1. 배경 및 잔디 그리기
             drawBackground();
 
-            // 2. 플레이어 캐릭터 그리기
-            drawPlayer();
-
-            // 2.5. 캐릭터 스킬 이펙트 그리기
+            // 2. 캐릭터 스킬 이펙트(수호 결계·그림자 분신·검기 등) 그리기
             drawSkillEffects();
+
+            // 2.5. 플레이어 본체 그리기
+            drawPlayer();
 
             // 2.8. 새 바나나 등장 2초 전 위치 예고 표시기
             if (gameState === 'PLAYING' && pendingBananaX !== null) {
